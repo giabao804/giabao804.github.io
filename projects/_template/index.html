@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!--
+  PROJECT PAGE TEMPLATE
+  ---------------------
+  This folder starts with "_", so GitHub Pages (Jekyll) does not publish it.
+
+  To make a new project page:
+    1. Copy this folder:   cp -r projects/_template projects/<short-name>
+    2. Put figures in       projects/<short-name>/static/images/
+    3. Fill in every TODO below; delete the optional sections you don't need.
+    4. On the homepage (index.html), link the paper's "project page" to
+       projects/<short-name>/
+
+  Shared look lives in projects/static/project.css and project.js.
+  Keep large videos off the repo: embed YouTube, or keep MP4s small.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TODO: Paper Title</title>
+  <meta name="description" content="TODO: Paper Title">
+  <meta name="author" content="Bao Truong">
+
+  <link rel="icon" href="../../assets/logo/shortcut0.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="../static/project.css">
+  <script defer src="../static/project.js"></script>
+  <!-- Animations & interactive figures. Components (see the comment at the top of project-fx.js):
+       .fx-bars (animated charts), .fx-compare (before/after slider), .fx-player (frame sequences),
+       .fx-gallery (tabbed images), .fx-retrieval, .fx-videos. projects/safe and projects/smell show usage. -->
+  <script defer src="../static/project-fx.js"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <!-- One item per section below -->
+      <a class="navbar-item" href="#abstract">Abstract</a>
+      <a class="navbar-item" href="#method">Method</a>
+      <a class="navbar-item" href="#results">Results</a>
+      <a class="navbar-item" href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-2 publication-title">TODO: Paper Title</h1>
+
+          <!-- Authors: link to their pages when known; <sup> numbers match affiliations -->
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="../../index.html">Bao Truong</a><sup>1</sup>,</span>
+            <span class="author-block">TODO Coauthor<sup>1</sup></span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>TODO Affiliation</span>
+          </div>
+
+          <!-- Venue, e.g. "CVPR 2026". For under-review papers write "Under review" (no venue name). -->
+          <div class="is-size-5 publication-venue">TODO: Venue, Year</div>
+
+          <!-- Link buttons: delete the ones that don't exist yet -->
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="TODO" target="_blank" rel="noopener noreferrer" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="TODO" target="_blank" rel="noopener noreferrer" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+              <!--
+              <span class="link-block">
+                <a href="TODO" target="_blank" rel="noopener noreferrer" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-database"></i></span>
+                  <span>Dataset</span>
+                </a>
+              </span>
+              -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Teaser figure -->
+<div class="teaser">
+  <img src="static/images/teaser.png" alt="TODO: describe the teaser figure">
+</div>
+
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>TODO: paste the paper's abstract.</p>
+        </div>
+        <!-- Optional video. Prefer a YouTube embed over committing a large MP4.
+        <div class="publication-video">
+          <iframe src="https://www.youtube.com/embed/TODO" title="Video" allowfullscreen></iframe>
+        </div>
+        -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Method</h2>
+    <div class="content has-text-justified">
+      <p>TODO: one paragraph on how the method works.</p>
+    </div>
+    <img src="static/images/method.png" alt="TODO: describe the method figure">
+    <p class="figure-caption">TODO: figure caption.</p>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Results</h2>
+    <img src="static/images/results.png" alt="TODO: describe the results figure">
+    <p class="figure-caption">TODO: figure caption.</p>
+
+    <!-- Optional headline numbers
+    <div class="columns is-multiline is-centered stat-grid">
+      <div class="column is-6-tablet is-4-desktop">
+        <div class="box has-text-centered">
+          <p class="stat-label">TODO label</p>
+          <p class="stat-value">TODO</p>
+        </div>
+      </div>
+    </div>
+    -->
+  </div>
+</section>
+
+<section class="section" id="bibtex">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@article{TODO,
+  title   = {TODO},
+  author  = {TODO},
+  journal = {TODO},
+  year    = {TODO}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <p>
+        Page template adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

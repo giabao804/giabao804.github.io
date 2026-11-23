@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning Vision-Language-Olfaction Perception for Robotic Grasping</title>
+  <meta name="description" content="ScentJEPA learns olfactory representations aligned with vision and language through latent-space prediction, enabling robots to pick the right object by smell when objects look alike.">
+  <meta name="keywords" content="robotic olfaction, smell, robotic grasping, JEPA, multimodal learning, cross-modal retrieval">
+  <meta name="author" content="Bao Truong">
+
+  <link rel="icon" href="../../assets/logo/shortcut0.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../static/project.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../static/project.js"></script>
+  <script defer src="../static/project-fx.js"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="#abstract">Abstract</a>
+      <a class="navbar-item" href="#method">Method</a>
+      <a class="navbar-item" href="#robot">Robot Experiments</a>
+      <a class="navbar-item" href="#retrieval">Retrieval</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-2 publication-title">Learning Vision-Language-<span class="title-accent">Olfaction</span> Perception for Robotic Grasping</h1>
+
+          <!-- TODO: replace with the real author list (link Bao Truong to ../../index.html) once the paper is public. -->
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Anonymous Authors</span>
+          </div>
+
+          <div class="is-size-5 publication-venue"><span class="status-badge">Under review</span></div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a class="external-link button is-normal is-rounded is-dark" disabled title="Available after review">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper (soon)</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a class="external-link button is-normal is-rounded is-dark" disabled title="Code and models will be released">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code (soon)</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#robot" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-video"></i></span>
+                  <span>Videos</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="static/poster.pdf" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-image"></i></span>
+                  <span>Poster</span>
+                </a>
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="teaser">
+  <img src="static/images/teaser.jpg" style="max-width: 760px;" alt="Asked to grasp the coffee cup among three similar cups, a vision-only robot picks the wrong cup, while a robot with smell sensors picks the correct one">
+  <p class="figure-caption">
+    Olfactory perception matters for grasping. (a) Vision and language alone may fail to distinguish visually similar
+    objects; (b) olfactory sensing provides complementary semantic information that lets the robot identify and grasp
+    the correct target.
+  </p>
+</div>
+
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Robotic perception has increasingly benefited from multimodal sensing, yet olfaction remains largely
+            underexplored for robotic tasks despite providing chemical information that cannot be inferred reliably from
+            vision or other modalities. This limitation is particularly critical when objects appear visually similar but
+            differ in latent properties detectable through smell. In this work, we introduce smell-guided robotic grasping,
+            a manipulation setting in which olfactory observations complement vision and language for object-level reasoning
+            and target selection. We show that conventional contrastive alignment is not ideally suited to olfactory learning
+            because smell signals are noisy, temporally varying, and only partially correlated with spatial visual features.
+            To tackle these challenges, we propose <strong>ScentJEPA</strong>, a multimodal predictive learning framework for
+            olfactory robotic perception. ScentJEPA encodes chemotemporal olfactory signals and learns their semantic
+            relationships with visual and linguistic representations through latent-space prediction, enabling
+            modality-specific structure to be preserved while supporting cross-modal alignment. We evaluate ScentJEPA on
+            smell–vision–text retrieval and smell-conditioned understanding tasks, where it consistently outperforms other
+            baselines. Finally, real-robot grasping experiments confirm the effectiveness of our approach.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Method</h2>
+    <div class="key-box content">
+      <p class="mb-0">
+        <strong>Is contrastive alignment the right objective for smell?</strong> CLIP-style training pulls paired samples
+        together and pushes others apart in one shared space. But smell is noisy, evolves over time, and encodes chemical
+        properties that only partly correspond to appearance. ScentJEPA instead keeps a latent space per modality and learns
+        to <em>predict</em> one modality's representation from the other.
+      </p>
+    </div>
+    <img src="static/images/pipeline.jpg" alt="ScentJEPA overview: (a) smell-guided grasping, where a VLM turns the command into a vision-text target and each candidate's smell is matched against it; (b) the ScentJEPA architecture with an olfactory branch and a vision-text branch linked by predictors">
+    <p class="figure-caption">
+      (a) Smell-guided object selection and grasping through vision–text latent-space matching. (b) ScentJEPA:
+      non-contrastive cross-modal predictive learning that jointly aligns smell \(\mathbf S\), vision \(\mathbf I\) and
+      language \(\mathbf e\) representations.
+    </p>
+
+    <h3 class="title is-5 mt-6">Vision-language-olfaction data</h3>
+    <div class="columns is-vcentered">
+      <div class="column is-half">
+        <div class="content has-text-justified">
+          <p>
+            Starting from the NYS dataset (about 7,000 smell-image pairs), a vision-language model (Qwen3-VL-8B) writes a
+            structured description of each sample: the object, its environment and the broader scene. This adds
+            contextual cues that are absent or ambiguous in the image and turns every pair into a smell-image-text triplet.
+          </p>
+        </div>
+      </div>
+      <div class="column is-half">
+        <img src="static/images/context_generation.jpg" alt="Context generation: a prompt and two image views of a banana go to a VLM, which outputs object, environment, context and ambient smells">
+      </div>
+    </div>
+
+    <div class="columns mt-5">
+      <div class="column">
+        <div class="box method-card">
+          <h3 class="title is-5"><span class="step">1</span>S-JEPA olfactory pretraining</h3>
+          <div class="content">
+            <p>
+              A smell observation is a multichannel time series \(\mathbf S\in\mathbb R^{T\times C}\). Following I-JEPA,
+              temporal-channel patches are masked, and a predictor estimates their representations from a momentum (EMA)
+              target encoder with an MSE loss. The context encoder becomes the olfactory encoder \(f_s\).
+            </p>
+            <img src="static/images/sjepa.png" alt="S-JEPA pretraining: masked smell patches go through a context encoder and predictor, compared with an EMA target encoder via an MSE loss">
+          </div>
+        </div>
+      </div>
+      <div class="column">
+        <div class="box method-card">
+          <h3 class="title is-5"><span class="step">2</span>Cross-modal predictive learning</h3>
+          <div class="content">
+            <p>
+              Frozen I-JEPA image and CLIP text encoders feed a fusion gate with a modality mask (vision or text is dropped
+              with probability 0.25 each). Directional predictors map between the smell and vision-text spaces, with
+              stop-gradient targets:
+            </p>
+            <div class="math-block">$$\mathcal L_{\mathrm{cross}}=\bigl\|g_{s\to vt}(\mathbf z_s)-\operatorname{sg}(\mathbf z_{vt})\bigr\|_2^2+\bigl\|g_{vt\to s}(\mathbf z_{vt})-\operatorname{sg}(\mathbf z_s)\bigr\|_2^2$$</div>
+            <p>
+              SIGReg pushes each space toward an isotropic Gaussian, preventing collapse without forcing a shared geometry:
+            </p>
+            <div class="math-block">$$\mathcal L=(1-\lambda_s-\lambda_{vt})\,\mathcal L_{\mathrm{cross}}+\lambda_s\operatorname{SIGReg}(\mathbf Z^{s})+\lambda_{vt}\operatorname{SIGReg}(\mathbf Z^{vt})$$</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box method-card mt-5">
+      <h3 class="title is-5"><span class="step">3</span>Grasping by smell</h3>
+      <div class="content">
+        <p>
+          A VLM turns the command and camera view into a target description, encoded as \(\mathbf z_{vt}\). GroundSAM proposes
+          visually similar candidates; the robot smells each one and maps the measurement into the vision-text space. The
+          candidate whose predicted semantics best match the command is grasped:
+        </p>
+        <div class="math-block">$$i^{\star}=\arg\max_i\;\cos\Bigl(\mathbf z_{vt},\;g_{s\to vt}\bigl(f_s(\mathbf S^{(i)})\bigr)\Bigr)$$</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="robot">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Real-Robot Experiments</h2>
+    <div class="content has-text-justified">
+      <p>
+        We test smell-guided grasping on a real robot. Each scene mixes the target with visually similar look-alikes, so
+        the robot must smell the candidates to pick the right one.
+      </p>
+    </div>
+    <div class="fx-stats">
+      <div class="fx-stat">
+        <div class="fx-stat-value"><span data-countup="0.63">0.63</span></div>
+        <div class="fx-stat-label">Success, 2 look-alikes</div>
+        <div class="fx-stat-note">Vision only: 0.53</div>
+      </div>
+      <div class="fx-stat">
+        <div class="fx-stat-value"><span data-countup="0.56">0.56</span></div>
+        <div class="fx-stat-label">Success, 3 look-alikes</div>
+        <div class="fx-stat-note">Vision only: 0.43</div>
+      </div>
+      <div class="fx-stat">
+        <div class="fx-stat-value"><span data-countup="0.51">0.51</span></div>
+        <div class="fx-stat-label">Success, 4 look-alikes</div>
+        <div class="fx-stat-note">Vision only: 0.31</div>
+      </div>
+      <div class="fx-stat">
+        <div class="fx-stat-value"><span data-countup="30">30</span></div>
+        <div class="fx-stat-label">Trials per setting</div>
+        <div class="fx-stat-note">5–7 objects per scene</div>
+      </div>
+    </div>
+
+    <h3 class="title is-5">Rollouts</h3>
+    <div class="fx-videos">
+      <script type="application/json">
+{
+ "tasks": [
+  {
+   "label": "Coffee",
+   "target": "coffee",
+   "clips": [
+    {
+     "src": "static/videos/coffee_succ.mp4",
+     "poster": "static/videos/coffee_succ.jpg",
+     "outcome": "success",
+     "label": "Grasps the coffee"
+    },
+    {
+     "src": "static/videos/coffee_fail.mp4",
+     "poster": "static/videos/coffee_fail.jpg",
+     "outcome": "failure",
+     "label": "Grasps a different object"
+    }
+   ]
+  },
+  {
+   "label": "Lemon",
+   "target": "lemon",
+   "clips": [
+    {
+     "src": "static/videos/lemon_succ.mp4",
+     "poster": "static/videos/lemon_succ.jpg",
+     "outcome": "success",
+     "label": "Grasps the lemon"
+    },
+    {
+     "src": "static/videos/lemon_fail_orange.mp4",
+     "poster": "static/videos/lemon_fail_orange.jpg",
+     "outcome": "failure",
+     "label": "Grasps the orange instead"
+    },
+    {
+     "src": "static/videos/lemon_fail_toy.mp4",
+     "poster": "static/videos/lemon_fail_toy.jpg",
+     "outcome": "failure",
+     "label": "Grasps a toy instead"
+    }
+   ]
+  },
+  {
+   "label": "Pizza",
+   "target": "pizza",
+   "clips": [
+    {
+     "src": "static/videos/pizza_succ.mp4",
+     "poster": "static/videos/pizza_succ.jpg",
+     "outcome": "success",
+     "label": "Grasps the pizza"
+    },
+    {
+     "src": "static/videos/pizza_fail.mp4",
+     "poster": "static/videos/pizza_fail.jpg",
+     "outcome": "failure",
+     "label": "Grasps a different object"
+    }
+   ]
+  }
+ ]
+}
+      </script>
+    </div>
+    <p class="figure-caption">
+      Real-robot rollouts among visually similar objects, including failure cases where the robot grasps the wrong object.
+      Videos start in real time; use the speed buttons to play them up to 10× faster.
+    </p>
+
+    <h3 class="title is-5 mt-6">Setup and success rates</h3>
+    <div class="columns is-vcentered">
+      <div class="column is-half">
+        <img src="static/images/robot_setup.jpg" alt="Robot setup: a UR5 arm with a RealSense D435i camera and BME688 smell sensors over a table of objects, with a pipeline of GroundSAM, ScentJEPA, grasp detection, trajectory optimization and robot controller">
+      </div>
+      <div class="column is-half">
+        <div class="content has-text-justified">
+          <p>
+            A UR5 arm carries an Intel RealSense D435i RGB-D camera and a Bosch BME688 kit with eight metal-oxide gas sensors.
+            GroundSAM detects visually similar candidates, ScentJEPA selects the target by smell-semantic matching, and MoveIt&nbsp;2
+            plans the grasp. Each scene holds 5–7 objects, including 2–4 visually similar candidates from the drinks, fruits
+            and foods groups; every setting is repeated 30 times.
+          </p>
+        </div>
+        <div class="fx-bars">
+          <script type="application/json">
+            {"autoplay": true, "interval": 2600,
+             "selectors": [{"label": "Look-alike candidates", "options": ["N = 2", "N = 3", "N = 4"]}],
+             "max": 1, "decimals": 2,
+             "series": [
+               {"label": "GroundSAM (vision only)", "values": {"0": 0.53, "1": 0.43, "2": 0.31}},
+               {"label": "+ CLIP-based smell", "values": {"0": 0.56, "1": 0.43, "2": 0.39}},
+               {"label": "+ ScentJEPA (ours)", "ours": true, "values": {"0": 0.63, "1": 0.56, "2": 0.51}}
+             ]}
+          </script>
+        </div>
+        <p class="table-caption mt-2">
+          Grasp success rate. As look-alike candidates increase, vision alone drops to 0.31 while ScentJEPA keeps 0.51.
+        </p>
+      </div>
+    </div>
+    <div class="content has-text-justified">
+      <p>
+        <strong>Limitations.</strong> Experiments run under controlled olfactory conditions with well-separated odor
+        sources. Real environments add airflow, humidity, odor mixtures and sensor carryover, and the current setup does not
+        move closer to objects to improve sensing. Training and testing under more dynamic conditions is future work.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="retrieval">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Cross-modal Retrieval</h2>
+    <div class="fx-stats">
+      <div class="fx-stat">
+        <div class="fx-stat-value"><span data-countup="43.48">43.48</span><span class="fx-stat-unit">%</span></div>
+        <div class="fx-stat-label">Smell → vision R@1</div>
+        <div class="fx-stat-note">Best baseline (ImageBind): 23.07%</div>
+      </div>
+      <div class="fx-stat">
+        <div class="fx-stat-value"><span data-countup="54.12">54.12</span><span class="fx-stat-unit">%</span></div>
+        <div class="fx-stat-label">Text → smell R@1 (item level)</div>
+        <div class="fx-stat-note">Best baseline (CLIP): 21.60%</div>
+      </div>
+      <div class="fx-stat">
+        <div class="fx-stat-value">+<span data-countup="8.45">8.45</span></div>
+        <div class="fx-stat-label">Points from prediction</div>
+        <div class="fx-stat-note">MSE vs. InfoNCE, largest gain</div>
+      </div>
+    </div>
+
+    <h3 class="title is-5">Smell-vision retrieval</h3>
+    <div class="fx-bars">
+      <script type="application/json">
+        {"autoplay": true, "interval": 2600,
+         "selectors": [{"label": "Recall", "options": ["R@1", "R@5", "R@10", "R@20"]},
+                       {"label": "Direction", "options": ["Smell → Vision", "Vision → Smell"]}],
+         "max": 80, "decimals": 2,
+         "series": [
+           {"label": "NYS", "values": {"1|0": 16.50, "2|0": 29.60, "3|0": 43.10}},
+           {"label": "CLIP", "values": {"0|0": 13.35, "1|0": 26.92, "2|0": 34.08, "3|0": 43.80, "0|1": 12.39, "1|1": 26.82, "2|1": 32.76, "3|1": 42.63}},
+           {"label": "SigLIP", "values": {"0|0": 21.05, "1|0": 38.68, "2|0": 46.05, "3|0": 53.10, "0|1": 21.05, "1|1": 39.10, "2|1": 46.68, "3|1": 53.74}},
+           {"label": "ImageBind", "values": {"0|0": 23.07, "1|0": 40.49, "2|0": 48.18, "3|0": 57.47, "0|1": 21.26, "1|1": 40.49, "2|1": 48.18, "3|1": 56.94}},
+           {"label": "LanguageBind (+text)", "values": {"0|0": 10.36, "1|0": 25.10, "2|0": 33.01, "3|0": 41.24, "0|1": 11.64, "1|1": 25.64, "2|1": 33.87, "3|1": 41.88}},
+           {"label": "ScentJEPA", "values": {"0|0": 36.96, "1|0": 50.53, "2|0": 57.26, "3|0": 62.82, "0|1": 34.29, "1|1": 50.43, "2|1": 57.59, "3|1": 61.82}},
+           {"label": "ScentJEPA (+text)", "ours": true, "values": {"0|0": 43.48, "1|0": 60.36, "2|0": 65.28, "3|0": 71.69, "0|1": 41.24, "1|1": 59.18, "2|1": 66.13, "3|1": 71.05}}
+         ]}
+      </script>
+    </div>
+    <p class="table-caption mt-2">
+      Recall@k (%) on NYS (5,996 training / 936 validation samples, no class overlap). All pretrained image and text encoders
+      are frozen; only the smell encoder and projection modules are trained. NYS reports only smell-to-vision R@5/10/20.
+    </p>
+    <details class="fx-details">
+      <summary>Show full table</summary>
+    <div class="table-wrap">
+      <table class="table is-narrow is-hoverable results-table">
+        <thead>
+          <tr><th rowspan="2">Method</th><th rowspan="2">Text</th><th colspan="4">Smell → Vision</th><th colspan="4">Vision → Smell</th></tr>
+          <tr><th>R@1</th><th>R@5</th><th>R@10</th><th>R@20</th><th>R@1</th><th>R@5</th><th>R@10</th><th>R@20</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>NYS</td><td>✗</td><td>–</td><td>16.50</td><td>29.60</td><td>43.10</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+          <tr><td>CLIP</td><td>✗</td><td>13.35</td><td>26.92</td><td>34.08</td><td>43.80</td><td>12.39</td><td>26.82</td><td>32.76</td><td>42.63</td></tr>
+          <tr><td>SigLIP</td><td>✗</td><td>21.05</td><td>38.68</td><td>46.05</td><td>53.10</td><td>21.05</td><td>39.10</td><td>46.68</td><td>53.74</td></tr>
+          <tr><td>ImageBind</td><td>✗</td><td>23.07</td><td>40.49</td><td>48.18</td><td>57.47</td><td>21.26</td><td>40.49</td><td>48.18</td><td>56.94</td></tr>
+          <tr><td>LanguageBind</td><td>✓</td><td>10.36</td><td>25.10</td><td>33.01</td><td>41.24</td><td>11.64</td><td>25.64</td><td>33.87</td><td>41.88</td></tr>
+          <tr><td>ScentJEPA (ours)</td><td>✗</td><td>36.96</td><td>50.53</td><td>57.26</td><td>62.82</td><td>34.29</td><td>50.43</td><td>57.59</td><td>61.82</td></tr>
+          <tr class="ours-row"><td>ScentJEPA (ours)</td><td>✓</td><td>43.48</td><td>60.36</td><td>65.28</td><td>71.69</td><td>41.24</td><td>59.18</td><td>66.13</td><td>71.05</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </details>
+
+    <h3 class="title is-5 mt-6">Smell-text retrieval</h3>
+    <div class="fx-bars">
+      <script type="application/json">
+{"autoplay": true, "interval": 2800, "selectors": [{"label": "Level", "options": ["Item", "Object", "Full context"]}, {"label": "Direction", "options": ["Smell \u2192 Text", "Text \u2192 Smell"]}, {"label": "Recall", "options": ["R@1", "R@5", "R@20"]}], "max": 100, "decimals": 2, "series": [{"label": "CLIP", "values": {"0|0|0": 17.3, "0|0|1": 38.99, "0|0|2": 62.5, "0|1|0": 21.6, "0|1|1": 55.51, "0|1|2": 86.52, "1|0|0": 12.18, "1|0|1": 24.89, "1|0|2": 41.13, "1|1|0": 14.74, "1|1|1": 26.07, "1|1|2": 40.81, "2|0|0": 11.54, "2|0|1": 23.4, "2|0|2": 39.64, "2|1|0": 10.04, "2|1|1": 23.93, "2|1|2": 39.74}}, {"label": "SigLIP", "values": {"0|0|0": 13.88, "0|0|1": 16.56, "0|0|2": 21.69, "0|1|0": 11.32, "0|1|1": 51.71, "0|1|2": 82.56, "1|0|0": 11.75, "1|0|1": 24.47, "1|0|2": 38.46, "1|1|0": 13.14, "1|1|1": 24.04, "1|1|2": 37.82, "2|0|0": 9.18, "2|0|1": 20.08, "2|0|2": 36.96, "2|1|0": 8.97, "2|1|1": 20.29, "2|1|2": 36.54}}, {"label": "ImageBind", "values": {"0|0|0": 19.33, "0|0|1": 21.15, "0|0|2": 26.92, "0|1|0": 20.86, "0|1|1": 60.43, "0|1|2": 88.98, "1|0|0": 7.37, "1|0|1": 15.38, "1|0|2": 29.91, "1|1|0": 11.11, "1|1|1": 24.79, "1|1|2": 44.34, "2|0|0": 5.66, "2|0|1": 16.67, "2|0|2": 34.62, "2|1|0": 5.45, "2|1|1": 16.03, "2|1|2": 32.69}}, {"label": "LanguageBind", "values": {"0|0|0": 15.6, "0|0|1": 41.77, "0|0|2": 78.74, "0|1|0": 12.5, "0|1|1": 37.5, "0|1|2": 81.33, "1|0|0": 16.56, "1|0|1": 27.14, "1|0|2": 39.96, "1|1|0": 17.95, "1|1|1": 40.06, "1|1|2": 51.39, "2|0|0": 11.53, "2|0|1": 24.79, "2|0|2": 41.88, "2|1|0": 11.11, "2|1|1": 24.36, "2|1|2": 40.17}}, {"label": "ScentJEPA (ours)", "values": {"0|0|0": 44.44, "0|0|1": 68.91, "0|0|2": 86.86, "0|1|0": 54.12, "0|1|1": 85.67, "0|1|2": 96.26, "1|0|0": 26.71, "1|0|1": 44.12, "1|0|2": 60.47, "1|1|0": 28.45, "1|1|1": 48.95, "1|1|2": 65.67, "2|0|0": 22.54, "2|0|1": 39.85, "2|0|2": 58.82, "2|1|0": 22.35, "2|1|1": 40.53, "2|1|2": 55.72}, "ours": true}]}
+      </script>
+    </div>
+    <p class="table-caption mt-2">
+      Recall@k (%) at three semantic levels: <em>item</em> is a coarse category (e.g. “food miscs”), <em>object</em> the odor
+      source (e.g. “banana”), and <em>full context</em> adds the surrounding description, the strictest criterion.
+      ScentJEPA is best at every level.
+    </p>
+    <details class="fx-details">
+      <summary>Show full table</summary>
+    <div class="table-wrap">
+      <table class="table is-narrow is-hoverable results-table">
+        <thead>
+          <tr><th rowspan="2">Method</th><th colspan="3">Smell → Text</th><th colspan="3">Text → Smell</th></tr>
+          <tr><th>R@1</th><th>R@5</th><th>R@20</th><th>R@1</th><th>R@5</th><th>R@20</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group-row"><td colspan="7">ITEM (coarse category, e.g. “food miscs”)</td></tr>
+          <tr><td>CLIP</td><td>17.30</td><td>38.99</td><td>62.50</td><td>21.60</td><td>55.51</td><td>86.52</td></tr>
+          <tr><td>SigLIP</td><td>13.88</td><td>16.56</td><td>21.69</td><td>11.32</td><td>51.71</td><td>82.56</td></tr>
+          <tr><td>ImageBind</td><td>19.33</td><td>21.15</td><td>26.92</td><td>20.86</td><td>60.43</td><td>88.98</td></tr>
+          <tr><td>LanguageBind</td><td>15.60</td><td>41.77</td><td>78.74</td><td>12.50</td><td>37.50</td><td>81.33</td></tr>
+          <tr class="ours-row"><td>ScentJEPA (ours)</td><td>44.44</td><td>68.91</td><td>86.86</td><td>54.12</td><td>85.67</td><td>96.26</td></tr>
+          <tr class="group-row"><td colspan="7">OBJECT (odor source, e.g. “banana”)</td></tr>
+          <tr><td>CLIP</td><td>12.18</td><td>24.89</td><td>41.13</td><td>14.74</td><td>26.07</td><td>40.81</td></tr>
+          <tr><td>SigLIP</td><td>11.75</td><td>24.47</td><td>38.46</td><td>13.14</td><td>24.04</td><td>37.82</td></tr>
+          <tr><td>ImageBind</td><td>7.37</td><td>15.38</td><td>29.91</td><td>11.11</td><td>24.79</td><td>44.34</td></tr>
+          <tr><td>LanguageBind</td><td>16.56</td><td>27.14</td><td>39.96</td><td>17.95</td><td>40.06</td><td>51.39</td></tr>
+          <tr class="ours-row"><td>ScentJEPA (ours)</td><td>26.71</td><td>44.12</td><td>60.47</td><td>28.45</td><td>48.95</td><td>65.67</td></tr>
+          <tr class="group-row"><td colspan="7">FULL (object plus surrounding context, the strictest level)</td></tr>
+          <tr><td>CLIP</td><td>11.54</td><td>23.40</td><td>39.64</td><td>10.04</td><td>23.93</td><td>39.74</td></tr>
+          <tr><td>SigLIP</td><td>9.18</td><td>20.08</td><td>36.96</td><td>8.97</td><td>20.29</td><td>36.54</td></tr>
+          <tr><td>ImageBind</td><td>5.66</td><td>16.67</td><td>34.62</td><td>5.45</td><td>16.03</td><td>32.69</td></tr>
+          <tr><td>LanguageBind</td><td>11.53</td><td>24.79</td><td>41.88</td><td>11.11</td><td>24.36</td><td>40.17</td></tr>
+          <tr class="ours-row"><td>ScentJEPA (ours)</td><td>22.54</td><td>39.85</td><td>58.82</td><td>22.35</td><td>40.53</td><td>55.72</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </details>
+
+    <h3 class="title is-5 mt-6">Smell discriminativity</h3>
+    <img src="static/images/discriminativity.png" alt="Mean cosine similarity between the ground-truth item and top-k retrievals: nearly flat in visual space for all methods, but decaying sharply in olfactory space for ScentJEPA">
+    <p class="figure-caption">
+      Mean cosine similarity between the ground-truth item and its top-\(k\) retrievals. Visual spaces are nearly flat for
+      every method; in olfactory space ScentJEPA has the highest similarity at R@1 and the sharpest decay toward R@50,
+      separating correct from lower-ranked items most clearly.
+    </p>
+
+    <h3 class="title is-5 mt-6">Prediction beats contrast</h3>
+    <div class="fx-bars">
+      <script type="application/json">
+{"autoplay": true, "interval": 2600, "selectors": [{"label": "Recall", "options": ["R@1", "R@5", "R@10"]}, {"label": "Direction", "options": ["Smell \u2192 Vision", "Vision \u2192 Smell"]}], "max": 80, "decimals": 2, "series": [{"label": "Additive \u00b7 InfoNCE", "values": {"0|0": 30.98, "1|0": 46.26, "2|0": 52.02, "0|1": 29.17, "1|1": 45.62, "2|1": 51.39}}, {"label": "Additive \u00b7 MSE", "values": {"0|0": 38.78, "1|0": 54.27, "2|0": 60.47, "0|1": 36.0, "1|1": 54.05, "2|1": 59.19}}, {"label": "Masked \u00b7 InfoNCE", "values": {"0|0": 35.57, "1|0": 55.02, "2|0": 61.32, "0|1": 35.89, "1|1": 54.7, "2|1": 60.89}}, {"label": "Masked \u00b7 MSE (ours)", "ours": true, "values": {"0|0": 43.48, "1|0": 60.36, "2|0": 65.28, "0|1": 41.24, "1|1": 59.18, "2|1": 66.13}}]}
+      </script>
+    </div>
+    <details class="fx-details">
+      <summary>Show full table</summary>
+    <div class="table-wrap">
+      <table class="table is-narrow is-hoverable results-table">
+        <thead>
+          <tr><th rowspan="2">Model</th><th rowspan="2">Loss</th><th colspan="3">Smell → Vision</th><th colspan="3">Vision → Smell</th></tr>
+          <tr><th>R@1</th><th>R@5</th><th>R@10</th><th>R@1</th><th>R@5</th><th>R@10</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Additive fusion</td><td>InfoNCE</td><td>30.98</td><td>46.26</td><td>52.02</td><td>29.17</td><td>45.62</td><td>51.39</td></tr>
+          <tr><td>Additive fusion</td><td>MSE (ours)</td><td><strong>38.78</strong></td><td><strong>54.27</strong></td><td><strong>60.47</strong></td><td><strong>36.00</strong></td><td><strong>54.05</strong></td><td><strong>59.19</strong></td></tr>
+          <tr><td>Masked fusion</td><td>InfoNCE</td><td>35.57</td><td>55.02</td><td>61.32</td><td>35.89</td><td>54.70</td><td>60.89</td></tr>
+          <tr class="ours-row"><td>Masked fusion</td><td>MSE (ours)</td><td>43.48</td><td>60.36</td><td>65.28</td><td>41.24</td><td>59.18</td><td>66.13</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </details>
+    <p class="table-caption">
+      Predicting the other modality's representation (MSE) beats contrastive InfoNCE for both fusion variants, both
+      directions and every recall level, by up to 8.45 points. Masked fusion beats simple additive fusion throughout.
+    </p>
+  </div>
+</section>
+
+<!-- TODO: add a BibTeX section (see projects/_template) once the paper is public. -->
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <p>
+        Page template adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  });
+</script>
+</body>
+</html>

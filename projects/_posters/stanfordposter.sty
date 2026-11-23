@@ -1,0 +1,158 @@
+% stanfordposter.sty -- Stanford-format research poster style (48 x 36 in, landscape)
+%
+% Visual language follows the Stanford identity palette (Cardinal Red header band,
+% Source Sans typeface, cardinal section rules). No university logos or marks are used.
+%
+% Build with Tectonic (XeTeX):   tectonic safe.tex
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{stanfordposter}[2026/11/23 Stanford-format poster]
+
+\RequirePackage[paperwidth=48in,paperheight=36in,margin=0pt]{geometry}
+\RequirePackage{fix-cm}
+\RequirePackage{amsmath,amssymb,bm}
+\RequirePackage[default]{sourcesanspro}
+\RequirePackage{xcolor,graphicx,tikz,booktabs,colortbl,array,tabularx,multirow,enumitem,qrcode,calc}
+\RequirePackage[most]{tcolorbox}
+\usetikzlibrary{calc}
+
+\RequirePackage{ragged2e}
+% Posters read better ragged-right. minipage and tcolorbox reset paragraph
+% settings through \@parboxrestore, so hook the setting in there.
+\g@addto@macro\@parboxrestore{\RaggedRight}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\hyphenpenalty=6000 \exhyphenpenalty=6000
+\setlength{\parskip}{0pt}
+
+% ---------------------------------------------------------------- Palette
+\definecolor{cardinal}{HTML}{8C1515}
+\definecolor{brightred}{HTML}{B1040E}
+\definecolor{darkcardinal}{HTML}{620E0E}
+\definecolor{coolgrey}{HTML}{4D4F53}
+\definecolor{stanblack}{HTML}{2E2D29}
+\definecolor{fog}{HTML}{F4F4F4}
+\definecolor{stone}{HTML}{7F7776}
+\definecolor{sandstone}{HTML}{D2C295}
+\definecolor{paloalto}{HTML}{175E54}
+\definecolor{sky}{HTML}{4298B5}
+\definecolor{lightcardinal}{HTML}{F7E9E9}
+\color{stanblack}
+
+% ---------------------------------------------------------------- Type scale
+\renewcommand{\normalsize}{\fontsize{32}{41}\selectfont}
+\newcommand{\captionsize}{\fontsize{25}{31}\selectfont}
+\newcommand{\tablesize}{\fontsize{27}{34}\selectfont}
+\newcommand{\blocktitlesize}{\fontsize{50}{58}\selectfont}
+\newcommand{\subtitlesize}{\fontsize{35}{42}\selectfont}
+\normalsize
+
+% ---------------------------------------------------------------- Layout
+\newlength{\postermargin}   \setlength{\postermargin}{1.5cm}
+\newlength{\colsep}         \setlength{\colsep}{1.5cm}
+\newlength{\headerheight}   \setlength{\headerheight}{12cm}
+\newlength{\footerheight}   \setlength{\footerheight}{3.6cm}
+\newlength{\bodytop}        % distance from top of page to first block
+\setlength{\bodytop}{\headerheight+1.6cm}
+\newlength{\colwidth}       % one of four equal columns
+\setlength{\colwidth}{(\paperwidth-2\postermargin-3\colsep)/4}
+\newlength{\widecolwidth}   % two merged columns
+\setlength{\widecolwidth}{2\colwidth+\colsep}
+
+\setlist[itemize]{leftmargin=1.15em,itemsep=0.35em,topsep=0.3em,parsep=0pt,
+  label={\color{cardinal}\raisebox{0.12em}{\scalebox{0.85}{$\blacksquare$}}}}
+\setlist[enumerate]{leftmargin=1.3em,itemsep=0.35em,topsep=0.3em,parsep=0pt,
+  label={\color{cardinal}\bfseries\arabic*.}}
+
+% ---------------------------------------------------------------- Metadata
+\newcommand{\postertitle}[1]{\def\@postertitle{#1}}
+\newcommand{\postersubtitle}[1]{\def\@postersubtitle{#1}}
+\newcommand{\posterauthors}[1]{\def\@posterauthors{#1}}
+\newcommand{\posteraffiliations}[1]{\def\@posteraffiliations{#1}}
+\newcommand{\posterurl}[1]{\def\@posterurl{#1}}
+\newcommand{\posterurltext}[1]{\def\@posterurltext{#1}}
+\newcommand{\posternote}[1]{\def\@posternote{#1}}
+\postersubtitle{}\posteraffiliations{}\posternote{}
+
+% ---------------------------------------------------------------- Header & footer
+\newcommand{\makeposterframe}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    % Cardinal header band with a thin bright-red accent below it
+    \fill[cardinal] (current page.north west) rectangle
+      ($(current page.north east)+(0,-\headerheight)$);
+    \fill[brightred] ($(current page.north west)+(0,-\headerheight)$) rectangle
+      ($(current page.north east)+(0,-\headerheight-0.45cm)$);
+    % Title block
+    % Title block, vertically centred in the band
+    \node[anchor=west,text width=0.80\paperwidth,align=left,inner sep=0pt,text=white]
+      at ($(current page.north west)+(2.4cm,-0.5\headerheight)$) {%
+        {\fontsize{74}{84}\selectfont\bfseries\@postertitle\par}
+        \ifx\@postersubtitle\@empty\else
+          \vspace{0.35cm}{\fontsize{36}{43}\selectfont\@postersubtitle\par}\fi
+        \vspace{0.55cm}
+        {\fontsize{34}{41}\selectfont\@posterauthors\par}
+        \ifx\@posteraffiliations\@empty\else
+          \vspace{0.2cm}{\fontsize{28}{34}\selectfont\color{white!85!cardinal}\@posteraffiliations\par}\fi
+      };
+    % QR code to the project page
+    \node[anchor=east,fill=white,rounded corners=0.4cm,inner sep=0.55cm]
+      (qr) at ($(current page.north east)+(-2.4cm,-0.5\headerheight+0.55cm)$)
+      {\qrcode[height=7cm]{\@posterurl}};
+    \node[anchor=north,text=white,align=center,font=\fontsize{24}{29}\selectfont]
+      at ($(qr.south)+(0,-0.3cm)$) {Project page};
+    % Footer
+    \fill[fog] (current page.south west) rectangle
+      ($(current page.south east)+(0,\footerheight)$);
+    \fill[cardinal] ($(current page.south west)+(0,\footerheight)$) rectangle
+      ($(current page.south east)+(0,\footerheight+0.25cm)$);
+    \node[anchor=west,text=coolgrey,font=\fontsize{30}{36}\selectfont]
+      at ($(current page.south west)+(2.4cm,0.5\footerheight)$)
+      {\textbf{\color{cardinal}Project page:}\enspace\@posterurltext};
+    \node[anchor=east,text=coolgrey,font=\fontsize{30}{36}\selectfont]
+      at ($(current page.south east)+(-2.4cm,0.5\footerheight)$) {\@posternote};
+  \end{tikzpicture}%
+}
+
+% ---------------------------------------------------------------- Columns
+% \begin{postercolumn}{<x offset from left margin>}{<width>} ... \end{postercolumn}
+\newenvironment{postercolumn}[2]{%
+  \begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north west,inner sep=0pt,text width=#2] at
+    ($(current page.north west)+(\postermargin+#1,-\bodytop)$)
+  \bgroup\begin{minipage}[t]{#2}\raggedright%
+}{%
+  \end{minipage}\egroup;
+  \end{tikzpicture}%
+}
+\newcommand{\colx}[1]{#1\colwidth+#1\colsep}  % x offset of column #1 (0-based)
+
+% ---------------------------------------------------------------- Blocks
+% \begin{pblock}{<title>} ... \end{pblock}: cardinal title with a full-width rule
+\newtcolorbox{pblock}[1]{%
+  blanker, before skip=0pt, after skip=1.1cm,
+  before upper={%
+    {\blocktitlesize\bfseries\color{cardinal}#1\par}%
+    \vspace{0.2cm}{\color{cardinal}\hrule height 3.5pt\relax}\vspace{0.55cm}}}
+% Sub-heading inside a block
+\newcommand{\psub}[1]{\par\vspace{0.4cm}{\subtitlesize\bfseries\color{darkcardinal}#1\par}\vspace{0.2cm}}
+
+% Numbered step badge: white numeral on a cardinal disk
+\newcommand{\stepnum}[1]{\tikz[baseline=(n.base)]\node[circle,fill=cardinal,text=white,inner sep=0.12em,
+  minimum size=1.15em,font=\bfseries](n){#1};}
+
+% Highlighted take-away box: fog background with a cardinal bar on the left
+\newtcolorbox{keybox}[1][]{%
+  enhanced, colback=fog, colframe=fog, boxrule=0pt, arc=0pt,
+  left=1.0cm, right=0.9cm, top=0.6cm, bottom=0.6cm,
+  borderline west={0.45cm}{0pt}{cardinal},
+  before skip=0.5cm, after skip=0.5cm, #1}
+
+% Figure with caption (fits the current line width unless a width is given)
+\newcommand{\pfig}[3][\linewidth]{%
+  \par\vspace{0.3cm}{\centering\includegraphics[width=#1]{#2}\par}%
+  \vspace{0.25cm}{\captionsize\raggedright\color{coolgrey}#3\par}\vspace{0.2cm}}
+
+% Highlighted table row, and a centred numeric column type for tabularx
+\newcommand{\oursrow}{\rowcolor{lightcardinal}}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\endinput

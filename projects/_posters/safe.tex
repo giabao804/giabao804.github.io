@@ -1,0 +1,163 @@
+% SAFE poster -- Stanford format, 48 x 36 in landscape.
+% Build:  cd projects/_posters && tectonic safe.tex
+% Then copy safe.pdf to ../safe/static/poster.pdf (see README.md).
+\documentclass{article}
+\usepackage{stanfordposter}
+\graphicspath{{figures/safe/}}
+
+\newcommand{\safe}{\textbf{SAFE}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\y}{\mathbf{y}}
+\newcommand{\z}{\mathbf{z}}
+\newcommand{\G}{\mathbf{G}}
+\newcommand{\D}{\mathbf{D}}
+\newcommand{\kk}{\mathbf{k}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Lc}{\mathcal{L}}
+
+\postertitle{SAFE: Learning to Enhance Gas Chimney Images via\\Structure-aware Frequency-guided Diffusion Prior}
+% TODO before printing: replace with the real author list and affiliations.
+\posterauthors{Anonymous Authors}
+\posteraffiliations{}
+\posterurl{https://giabao804.github.io/projects/safe/}
+\posterurltext{giabao804.github.io/projects/safe}
+\posternote{Under review}
+
+\begin{document}
+\makeposterframe
+
+% =====================================================================  Column 1
+\begin{postercolumn}{0pt}{\colwidth}
+\begin{pblock}{Motivation}
+\textbf{Gas chimneys} are vertical, low-coherence zones in seismic images caused by upward gas migration. They break the continuous reflectors used to find reservoirs and drilling hazards.
+\begin{itemize}
+  \item Physics pipelines ($Q$ estimation, compensation, re-migration) are indirect and costly.
+  \item Supervised models need paired degraded/clean images that field data cannot provide.
+  \item Diffusion priors need no pairs, but the operator $\mathcal{H}$ is \textbf{unknown} and pixel-wise fitting is fragile: a small reflector shift gives a large residual.
+\end{itemize}
+\pfig{intro.pdf}{Spatial (top) and frequency (bottom) views of (a) input, (b) ground truth, (c) unconditional enhancement and (d) \safe. Unguided sampling mismatches both structure and spectrum.}
+\end{pblock}
+
+\begin{pblock}{Key Idea}
+\begin{keybox}
+Model reflector misalignment as \textbf{positional uncertainty}. Under a random Gaussian shift, the mean phase response decays as $e^{-\tau_D^2\|\kk\|^2/2}$, so \textbf{high frequencies are the least reliable}.\\[0.4em]
+\safe{} therefore weights the observation residual with a \textbf{coarse-to-fine Gaussian filter}, and adds an \textbf{orientation-aware loss} that keeps reflectors continuous.
+\end{keybox}
+\end{pblock}
+
+\begin{pblock}{Ablation on SIGMA}
+{\tablesize
+\setlength{\tabcolsep}{0.4em}\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{\hspace{0.3em}}l*{3}{C}@{}}
+\toprule
+\textbf{Configuration} & \textbf{SSIM} & \textbf{PSNR} & \textbf{Corr}\\
+\midrule
+Pixel-wise baseline & 0.52 & 20.45 & 0.63\\
+w/o frequency guidance & 0.66 & 21.79 & 0.79\\
+w/o orientation loss & 0.58 & 22.68 & 0.71\\
+Unfiltered ($\G_t=\mathbf{I}$) & 0.63 & 21.42 & 0.75\\
+\oursrow\textbf{SAFE (full)} & \textbf{0.72} & \textbf{23.85} & \textbf{0.81}\\
+\bottomrule
+\end{tabularx}}
+\par\vspace{0.5cm}
+Each component helps, and they are complementary. Unfiltered guidance scores \emph{below} no guidance: forcing agreement with misaligned observations introduces errors.
+\end{pblock}
+\end{postercolumn}
+
+% =====================================================================  Columns 2-3
+\begin{postercolumn}{\colx{1}}{\widecolwidth}
+\begin{pblock}{The SAFE Framework}
+\pfig[0.93\linewidth]{pipeline.pdf}{A frozen diffusion prior $\mathcal{G}$ runs inside the frequency-guided sampler FGDM. $\Lc_{\mathrm{freq}}$ corrects every reverse step, while $\Lc_{\mathrm{spatial}}$ optimizes the initial noise $\z$ from the final reconstruction. No paired data, no known operator, no task-specific training.}
+\vspace{-0.2cm}
+\begin{center}
+$\displaystyle \hat{\z}=\arg\min_{\z}\;\Lc_{\mathrm{spatial}}\bigl(\mathrm{FGDM}(\z),\,\y\bigr),\qquad \hat{\x}_0=\mathrm{FGDM}(\hat{\z})$
+\end{center}
+\vspace{0.2cm}
+\begin{minipage}[t]{\colwidth}
+\psub{\stepnum{1}\; Frequency-guided reverse sampling}
+Each DDIM step is corrected by a Gaussian-filtered residual between the observation and the Tweedie estimate $\hat{\x}_{0|t}$:
+\[
+\Lc_{\mathrm{freq}}=\tfrac12\bigl\|\G_t(\y-\hat{\x}_{0|t})\bigr\|_2^2
+=\tfrac12\sum_{\kk} e^{-\sigma_t^2\|\kk\|^2}\bigl|\F(\y-\hat{\x}_{0|t})(\kk)\bigr|^2
+\]
+Low frequencies dominate; misalignment-sensitive high frequencies are down-weighted. The width shrinks during sampling, from coarse structure to fine detail:
+\[
+\sigma_t=\sigma\,(1+t/T).
+\]
+\end{minipage}\hfill
+\begin{minipage}[t]{\colwidth}
+\psub{\stepnum{2}\; Orientation-aware latent optimization}
+Local reflector directions come from the smoothed structure tensor of the degraded input:
+\[
+\mathbf{S}=G_\sigma*\bigl(\nabla\y\,\nabla\y^{\top}\bigr),\qquad \mathbf{v}_2=\text{min-variance eigenvector}.
+\]
+Penalizing change \emph{along} reflectors keeps them continuous:
+\[
+\Lc_{\mathrm{oriented}}=\tfrac1n\textstyle\sum_p\bigl(\nabla\hat{\x}_0(p)\cdot\mathbf{v}_2(p)\bigr)^2
+\]
+\[
+\Lc_{\mathrm{spatial}}=\alpha_1\Lc_{\mathrm{MSE}}+\alpha_2\Lc_{\mathrm{oriented}}
+\]
+\end{minipage}
+\end{pblock}
+
+\begin{pblock}{Why a Gaussian Filter? Theory}
+\begin{minipage}[t]{\colwidth}
+Local reference: $\y=\mathcal{T}_{\D}\x_0+\boldsymbol\epsilon_y$, a random translation $\D$ of the clean image.
+\psub{Mean phase response}
+If $\D\sim\mathcal{N}(\mathbf{0},\tau_D^2\mathbf{I})$:\;
+$\mathbb{E}\bigl[\F\y(\kk)\mid\x_0\bigr]=e^{-\tau_D^2\|\kk\|^2/2}\,\F\x_0(\kk)$,
+matching $\G_t^{\top}\G_t$ in shape when $\sigma_t^2=\tau_D^2/2$.
+\psub{Displacement sensitivity}
+\[
+\mathbb{E}\bigl\|\G_t(\y-\x_0)\bigr\|_2^2\le\frac{\mathbb{E}\|\D\|_2^2}{e\,\sigma_t^2}\,\|\x_0\|_2^2
+\]
+A wider filter shrinks the misalignment error. A second bound shows it also smooths away useful detail, which motivates the \textbf{coarse-to-fine} schedule.
+\end{minipage}\hfill
+\begin{minipage}[t]{\colwidth}
+\pfig[0.9\linewidth]{theory_check.pdf}{Normalized RMS residual on synthetic sections warped by smooth random fields. Gaussian filtering sharply reduces sensitivity to misalignment and stays below the bound.}
+\end{minipage}
+\end{pblock}
+\end{postercolumn}
+
+% =====================================================================  Column 4
+\begin{postercolumn}{\colx{3}}{\colwidth}
+\begin{pblock}{Results on SIGMA}
+{\tablesize
+\setlength{\tabcolsep}{0.45em}\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{\hspace{0.3em}}l*{3}{C}@{}}
+\toprule
+\textbf{Method} & \textbf{SSIM}$\uparrow$ & \textbf{PSNR}$\uparrow$ & \textbf{Corr}$\uparrow$\\
+\midrule
+\multicolumn{4}{@{}l}{\color{coolgrey}\itshape Supervised (trained on SIGMA)}\\
+SeisGAN & 0.30 & 15.66 & 0.46\\
+SeisDDPM & 0.41 & 16.14 & 0.61\\
+ConditionGAN & 0.52 & 20.02 & \textbf{0.81}\\
+SwinTrans & 0.65 & 19.00 & 0.77\\
+\midrule
+\multicolumn{4}{@{}l}{\color{coolgrey}\itshape Test-time optimization (no SIGMA training)}\\
+DIP & 0.44 & 20.95 & 0.51\\
+DiffPIR & 0.54 & 21.46 & 0.68\\
+BIRD & 0.56 & 22.68 & 0.71\\
+SaFaRI & 0.51 & 21.12 & 0.67\\
+DIIP & 0.53 & 21.85 & 0.68\\
+FGPS & 0.49 & 20.94 & 0.65\\
+\oursrow\textbf{SAFE (ours)} & \textbf{0.72} & \textbf{23.85} & \textbf{0.81}\\
+\bottomrule
+\end{tabularx}}
+\pfig{qualitative_sigma.pdf}{Existing methods leave chimney artifacts or break reflectors; \safe{} restores continuous layers inside the chimney.}
+\end{pblock}
+
+\begin{pblock}{Real Seismic Data}
+\pfig{qualitative_real.pdf}{F3 Netherlands. Green box: gas chimney zone. DIP copies the chimney, DIIP is unstable, \safe{} recovers coherent reflectors.}
+\pfig[0.86\linewidth]{expert_study.pdf}{Average grades from five domain experts. Only \safe{} scores highly on chimney reconstruction.}
+\end{pblock}
+
+\begin{keybox}
+\textbf{\color{cardinal}Takeaway.} A pretrained seismic diffusion prior, guided by uncertainty-aware frequency filtering and an orientation-aware loss, restores chimney zones without paired data, a known operator or task-specific training.\\[0.3em]
+{\captionsize\color{coolgrey}\textbf{Limitations:} slower than feed-forward networks; currently 2D only.}
+\end{keybox}
+
+\end{postercolumn}
+
+\end{document}

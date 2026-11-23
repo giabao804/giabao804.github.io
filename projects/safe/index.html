@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAFE: Learning to Enhance Gas Chimney Images via Structure-aware Frequency-guided Diffusion Prior</title>
+  <meta name="description" content="SAFE is a structure-aware, frequency-guided diffusion framework that enhances gas chimney zones in seismic images without paired data, a known degradation operator, or task-specific training.">
+  <meta name="keywords" content="gas chimney, seismic image enhancement, diffusion model, inverse problems, frequency guidance">
+  <meta name="author" content="Bao Truong">
+
+  <link rel="icon" href="../../assets/logo/shortcut0.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../static/project.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../static/project.js"></script>
+  <script defer src="../static/project-fx.js"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="#abstract">Abstract</a>
+      <a class="navbar-item" href="#method">Method</a>
+      <a class="navbar-item" href="#theory">Theory</a>
+      <a class="navbar-item" href="#results">Results</a>
+      <a class="navbar-item" href="#analysis">Analysis</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-2 publication-title"><span class="title-accent"><em>SAFE</em></span>: Learning to Enhance Gas Chimney Images via Structure-aware Frequency-guided Diffusion Prior</h1>
+
+          <!-- TODO: replace with the real author list (link Bao Truong to ../../index.html) once the paper is public. -->
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Anonymous Authors</span>
+          </div>
+
+          <div class="is-size-5 publication-venue"><span class="status-badge">Under review</span></div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a class="external-link button is-normal is-rounded is-dark" disabled title="Available after review">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper (soon)</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a class="external-link button is-normal is-rounded is-dark" disabled title="Available after review">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code (soon)</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="static/poster.pdf" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-image"></i></span>
+                  <span>Poster</span>
+                </a>
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="teaser">
+  <img src="static/images/teaser.jpg" alt="Spatial and frequency views of a gas chimney input, the ground truth, an unconditional diffusion enhancement, and the SAFE result">
+  <p class="figure-caption">
+    Spatial (top) and frequency (bottom) views of (a) the gas chimney input, (b) the ground truth,
+    (c) unconditional enhancement and (d) SAFE. Unguided sampling mismatches both structure and spectrum;
+    SAFE recovers structures and frequency content that closely match the ground truth.
+  </p>
+</div>
+
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Gas chimneys appear as vertical, low-coherence seismic disturbances resulting from subsurface fluid migration.
+            Their complex physical effects pose a distinct challenge for image restoration and make a reliable degradation
+            operator difficult to specify. While diffusion models have emerged as powerful generative priors for inverse
+            problems, direct spatial-domain guidance can overemphasize reflector misalignment and disrupt structural continuity.
+            We theoretically characterize how local positional uncertainty in gas chimney zones affects seismic phase
+            consistency and filtered residual error. Building on this analysis, we introduce <strong>SAFE</strong>, a
+            <strong>S</strong>tructure-<strong>A</strong>ware <strong>F</strong>requency-guid<strong>E</strong>d diffusion
+            framework for gas chimney enhancement. By embedding coarse-to-fine Gaussian guidance into the reverse sampling
+            process, our method moderates the influence of displacement-sensitive spectral components. We further incorporate
+            an orientation-aware regularizer tailored to seismic textures into the optimization of the initial diffusion
+            latent. Together, these components encourage reconstruction fidelity and reflector continuity without requiring
+            paired degraded-clean images for task-specific training or a known degradation operator.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Method</h2>
+    <div class="content has-text-justified">
+      <p>
+        Paired degraded/clean seismic images do not exist for real gas chimneys, and the image-domain degradation
+        operator \(\mathcal H\) is unknown. SAFE therefore keeps a diffusion model pretrained on real seismic data as a
+        <em>fixed</em> prior \(\mathcal G\) and optimizes only its initial noise \(\mathbf z\):
+      </p>
+      <div class="math-block">$$\begin{gathered}\hat{\mathbf z}=\arg\min_{\mathbf z}\;\mathcal L_{\mathrm{spatial}}\bigl(\operatorname{FGDM}(\mathbf z),\,\mathbf y\bigr)\\ \hat{\mathbf x}_0=\operatorname{FGDM}(\hat{\mathbf z})\end{gathered}$$</div>
+    </div>
+    <img src="static/images/pipeline.jpg" alt="SAFE pipeline: an outer loop optimizes the initial noise with a spatial loss, while the inner frequency-guided sampler FGDM corrects each reverse diffusion step with a Gaussian-filtered frequency loss">
+    <p class="figure-caption">
+      Overview of SAFE. The pretrained prior \(\mathcal G\) runs inside the guided sampler FGDM. The frequency-filtered loss
+      \(\mathcal L_{\mathrm{freq}}\) controls the per-step correction, while \(\mathcal L_{\mathrm{spatial}}\) optimizes the
+      initial noise from the terminal reconstruction.
+    </p>
+
+    <div class="columns mt-5">
+      <div class="column">
+        <div class="box method-card">
+          <h3 class="title is-5"><span class="step">1</span>Frequency-guided reverse sampling</h3>
+          <div class="content">
+            <p>
+              Each DDIM step is corrected by a Gaussian-filtered residual between the observation \(\mathbf y\) and the
+              Tweedie estimate \(\hat{\mathbf x}_{0|t}\):
+            </p>
+            <div class="math-block">$$\begin{aligned}\mathcal L_{\mathrm{freq}}&=\tfrac12\bigl\|\mathbf G_t(\mathbf y-\hat{\mathbf x}_{0|t})\bigr\|_2^2\\&=\tfrac12\sum_{\mathbf k} e^{-\sigma_t^2\|\mathbf k\|_2^2}\,\bigl|\mathcal F(\mathbf y-\hat{\mathbf x}_{0|t})(\mathbf k)\bigr|^2\end{aligned}$$</div>
+            <p>
+              Low frequencies dominate the consistency term, while misalignment-sensitive high frequencies are
+              down-weighted. The filter width shrinks during sampling, so guidance moves from coarse reflector
+              structure to fine detail:
+            </p>
+            <div class="math-block">$$\sigma_t=\sigma\,(1+t/T).$$</div>
+          </div>
+        </div>
+      </div>
+      <div class="column">
+        <div class="box method-card">
+          <h3 class="title is-5"><span class="step">2</span>Orientation-aware latent optimization</h3>
+          <div class="content">
+            <p>
+              Local reflector orientations are estimated from the degraded image with the smoothed structure tensor;
+              \(\mathbf v_2\) is the eigenvector of minimum variance, i.e. the direction along the reflector:
+            </p>
+            <div class="math-block">$$\mathbf S(p)=G_\sigma*\bigl(\nabla\mathbf y\,\nabla\mathbf y^{\top}\bigr)(p)$$</div>
+            <p>Penalizing change along that direction keeps reflectors continuous:</p>
+            <div class="math-block">$$\mathcal L_{\mathrm{oriented}}=\frac1n\sum_p\bigl(\nabla\hat{\mathbf x}_0(p)\cdot\mathbf v_2(p)\bigr)^2$$</div>
+            <p>It is combined with pixel fidelity into the spatial objective used to optimize the initial noise:</p>
+            <div class="math-block">$$\mathcal L_{\mathrm{spatial}}=\alpha_1\mathcal L_{\mathrm{MSE}}+\alpha_2\mathcal L_{\mathrm{oriented}}$$</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="theory">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Why a Gaussian Filter?</h2>
+    <div class="content has-text-justified">
+      <p>
+        Gas-induced velocity changes shift reflector positions. SAFE isolates this with a local reference in which the
+        observation is a randomly translated copy of the clean image, \(\mathbf y=\mathcal T_{\mathbf D}\mathbf x_0+\boldsymbol\epsilon_y\).
+        A translation changes only the Fourier phase, so the question becomes how much phase coherence survives
+        when reflector positions are uncertain.
+      </p>
+    </div>
+    <div class="columns is-centered mt-2">
+      <div class="column is-half">
+        <div class="fx-player is-wide">
+          <script type="application/json">
+            {"steps": ["Clean section", "Displaced observation"], "aspect": "15 / 8", "interval": 1500,
+             "panels": [{"label": "Same layers, slightly shifted", "frames": ["static/images/frames/shift_clean.jpg", "static/images/frames/shift_displaced.jpg"]}]}
+          </script>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="fx-player is-wide">
+          <script type="application/json">
+            {"steps": ["Pixel residual", "Gaussian-filtered residual"], "aspect": "15 / 8", "interval": 1500,
+             "panels": [{"label": "Their difference", "frames": ["static/images/frames/shift_residual.jpg", "static/images/frames/shift_filtered.jpg"], "ours": true}]}
+          </script>
+        </div>
+      </div>
+    </div>
+    <p class="figure-caption mb-5">
+      An illustrative displacement experiment. Similar layers at slightly different positions leave a large pixel residual;
+      Gaussian filtering suppresses these shift-sensitive fine-scale differences.
+    </p>
+    <div class="key-box content">
+      <p>
+        <strong>Mean phase response.</strong> If \(\mathbf D\sim\mathcal N(\mathbf 0,\tau_D^2\mathbf I)\), then
+        \(\mathbb E\bigl[[\mathcal F\mathbf y](\mathbf k)\mid\mathbf x_0\bigr]=e^{-\tau_D^2\|\mathbf k\|_2^2/2}\,[\mathcal F\mathbf x_0](\mathbf k)\):
+        uncertain translations attenuate high frequencies most. The guidance filter \(\mathbf G_t^{\top}\mathbf G_t\) matches
+        this shape when \(\sigma_t^2=\tau_D^2/2\).
+      </p>
+      <p>
+        <strong>Displacement sensitivity.</strong> For a noise-free displaced observation,
+        \(\mathbb E\bigl\|\mathbf G_t(\mathbf y-\mathbf x_0)\bigr\|_2^2\le\dfrac{\mathbb E\|\mathbf D\|_2^2}{e\,\sigma_t^2}\,\|\mathbf x_0\|_2^2\):
+        a wider filter shrinks the misalignment error.
+      </p>
+      <p class="mb-0">
+        <strong>Deviation of filtered guidance.</strong> A second bound shows that stronger smoothing reduces the
+        displacement and noise terms but can suppress useful detail. This trade-off motivates the coarse-to-fine schedule.
+      </p>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-two-thirds">
+        <img src="static/images/theory_check.png" alt="Normalized RMS residual versus displacement standard deviation: unfiltered residuals grow quickly, Gaussian-filtered residuals stay low and below the translation bound">
+        <p class="figure-caption">
+          Normalized RMS residuals on synthetic sections warped by smooth random fields, before and after Gaussian filtering.
+          Grey curves show the translation-based prediction; the dashed line is the bound.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Results</h2>
+    <div class="fx-stats">
+      <div class="fx-stat">
+        <div class="fx-stat-value"><span data-countup="0.72">0.72</span></div>
+        <div class="fx-stat-label">SSIM on SIGMA</div>
+        <div class="fx-stat-note">Best overall; top supervised model reaches 0.65</div>
+      </div>
+      <div class="fx-stat">
+        <div class="fx-stat-value"><span data-countup="23.85">23.85</span><span class="fx-stat-unit">dB</span></div>
+        <div class="fx-stat-label">PSNR on SIGMA</div>
+        <div class="fx-stat-note">+3.83 dB over supervised ConditionGAN</div>
+      </div>
+      <div class="fx-stat">
+        <div class="fx-stat-value"><span data-countup="0.81">0.81</span></div>
+        <div class="fx-stat-label">Correlation</div>
+        <div class="fx-stat-note">Ties the best supervised model</div>
+      </div>
+      <div class="fx-stat">
+        <div class="fx-stat-value"><span data-countup="0" data-from="300">0</span></div>
+        <div class="fx-stat-label">SIGMA training pairs</div>
+        <div class="fx-stat-note">Supervised baselines train on 300</div>
+      </div>
+    </div>
+
+    <h3 class="title is-5">Quantitative results on SIGMA</h3>
+    <div class="fx-bars">
+      <script type="application/json">
+        {"autoplay": true, "interval": 3200,
+         "selectors": [{"label": "Metric", "options": ["SSIM", "PSNR (dB)", "Corr"]}],
+         "max": {"0": 1, "1": 25, "2": 1}, "decimals": 2,
+         "series": [
+           {"label": "SeisGAN", "group": "Task-specific supervised training", "values": {"0": 0.30, "1": 15.66, "2": 0.46}},
+           {"label": "SeisDDPM", "group": "Task-specific supervised training", "values": {"0": 0.41, "1": 16.14, "2": 0.61}},
+           {"label": "ConditionGAN", "group": "Task-specific supervised training", "values": {"0": 0.52, "1": 20.02, "2": 0.81}},
+           {"label": "SwinTrans", "group": "Task-specific supervised training", "values": {"0": 0.65, "1": 19.00, "2": 0.77}},
+           {"label": "DIP", "group": "Test-time optimization (no training on SIGMA)", "values": {"0": 0.44, "1": 20.95, "2": 0.51}},
+           {"label": "DiffPIR", "group": "Test-time optimization (no training on SIGMA)", "values": {"0": 0.54, "1": 21.46, "2": 0.68}},
+           {"label": "BIRD", "group": "Test-time optimization (no training on SIGMA)", "values": {"0": 0.56, "1": 22.68, "2": 0.71}},
+           {"label": "SaFaRI", "group": "Test-time optimization (no training on SIGMA)", "values": {"0": 0.51, "1": 21.12, "2": 0.67}},
+           {"label": "DIIP", "group": "Test-time optimization (no training on SIGMA)", "values": {"0": 0.53, "1": 21.85, "2": 0.68}},
+           {"label": "FGPS", "group": "Test-time optimization (no training on SIGMA)", "values": {"0": 0.49, "1": 20.94, "2": 0.65}},
+           {"label": "SAFE (ours)", "group": "Test-time optimization (no training on SIGMA)", "ours": true, "values": {"0": 0.72, "1": 23.85, "2": 0.81}}
+         ]}
+      </script>
+    </div>
+    <p class="table-caption mt-2">
+      All methods are evaluated on the same 100 SIGMA test samples (higher is better). Without any training on SIGMA, SAFE
+      matches the correlation of the supervised ConditionGAN while exceeding it by 0.20 SSIM and 3.83&nbsp;dB PSNR.
+    </p>
+    <details class="fx-details">
+      <summary>Show full table</summary>
+      <div class="table-wrap">
+        <table class="table is-narrow is-hoverable results-table">
+          <thead>
+            <tr><th>Method</th><th>SSIM ↑</th><th>PSNR ↑</th><th>Corr ↑</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><td colspan="4">Task-specific supervised training</td></tr>
+            <tr><td>SeisGAN</td><td>0.30</td><td>15.66</td><td>0.46</td></tr>
+            <tr><td>SeisDDPM</td><td>0.41</td><td>16.14</td><td>0.61</td></tr>
+            <tr><td>ConditionGAN</td><td>0.52</td><td>20.02</td><td><strong>0.81</strong></td></tr>
+            <tr><td>SwinTrans</td><td>0.65</td><td>19.00</td><td>0.77</td></tr>
+            <tr class="group-row"><td colspan="4">Test-time optimization (no training on SIGMA)</td></tr>
+            <tr><td>DIP</td><td>0.44</td><td>20.95</td><td>0.51</td></tr>
+            <tr><td>DiffPIR</td><td>0.54</td><td>21.46</td><td>0.68</td></tr>
+            <tr><td>BIRD</td><td>0.56</td><td>22.68</td><td>0.71</td></tr>
+            <tr><td>SaFaRI</td><td>0.51</td><td>21.12</td><td>0.67</td></tr>
+            <tr><td>DIIP</td><td>0.53</td><td>21.85</td><td>0.68</td></tr>
+            <tr><td>FGPS</td><td>0.49</td><td>20.94</td><td>0.65</td></tr>
+            <tr class="ours-row"><td>SAFE (ours)</td><td>0.72</td><td>23.85</td><td>0.81</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <h3 class="title is-5 mt-6">Explore the reconstructions on SIGMA</h3>
+    <div class="fx-compare">
+      <script type="application/json">
+        {"default": "measurement",
+         "right": {"key": "safe", "label": "SAFE"},
+         "reference": {"key": "gt", "label": "Ground truth"},
+         "columns": "minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr)",
+         "options": [
+           {"key": "measurement", "label": "Gas chimney input"},
+           {"key": "swintrans", "label": "SwinTrans"},
+           {"key": "conditiongan", "label": "ConditionGAN"},
+           {"key": "dip", "label": "DIP"},
+           {"key": "bird", "label": "BIRD"},
+           {"key": "diip", "label": "DIIP"}
+         ],
+         "samples": [
+           {"label": "Sample 1", "images": {"gt": "static/images/compare/sigma1_gt.jpg", "measurement": "static/images/compare/sigma1_measurement.jpg", "swintrans": "static/images/compare/sigma1_swintrans.jpg", "conditiongan": "static/images/compare/sigma1_conditiongan.jpg", "dip": "static/images/compare/sigma1_dip.jpg", "bird": "static/images/compare/sigma1_bird.jpg", "diip": "static/images/compare/sigma1_diip.jpg", "safe": "static/images/compare/sigma1_safe.jpg"}},
+           {"label": "Sample 2", "images": {"gt": "static/images/compare/sigma2_gt.jpg", "measurement": "static/images/compare/sigma2_measurement.jpg", "swintrans": "static/images/compare/sigma2_swintrans.jpg", "conditiongan": "static/images/compare/sigma2_conditiongan.jpg", "dip": "static/images/compare/sigma2_dip.jpg", "bird": "static/images/compare/sigma2_bird.jpg", "diip": "static/images/compare/sigma2_diip.jpg", "safe": "static/images/compare/sigma2_safe.jpg"}},
+           {"label": "Sample 3", "images": {"gt": "static/images/compare/sigma3_gt.jpg", "measurement": "static/images/compare/sigma3_measurement.jpg", "swintrans": "static/images/compare/sigma3_swintrans.jpg", "conditiongan": "static/images/compare/sigma3_conditiongan.jpg", "dip": "static/images/compare/sigma3_dip.jpg", "bird": "static/images/compare/sigma3_bird.jpg", "diip": "static/images/compare/sigma3_diip.jpg", "safe": "static/images/compare/sigma3_safe.jpg"}}
+         ]}
+      </script>
+      <div class="fx-compare-aside content">
+        <p>
+          Drag across the chimney: the left side shows the selected input or baseline, the right side shows SAFE, with the
+          ground truth alongside.
+        </p>
+        <p>
+          DIP overfits the input noise, while BIRD and DIIP produce plausible structures with noticeable errors from
+          pixel-wise consistency alone. SAFE reconstructs the layers inside the chimney.
+        </p>
+      </div>
+    </div>
+    <details class="fx-details">
+      <summary>Show all methods side by side</summary>
+      <img src="static/images/qualitative_sigma.jpg" loading="lazy" alt="Three SIGMA samples: ground truth, degraded measurement, and outputs of SwinTrans, ConditionGAN, DIP, BIRD, DIIP and SAFE">
+    </details>
+
+    <h3 class="title is-5 mt-6">Real seismic data (F3 Netherlands)</h3>
+    <div class="columns">
+      <div class="column is-one-third">
+        <div class="fx-compare">
+          <script type="application/json">
+            {"default": "observation",
+             "right": {"key": "safe", "label": "SAFE"},
+             "options": [
+               {"key": "observation", "label": "Field data"},
+               {"key": "dip", "label": "DIP"},
+               {"key": "diip", "label": "DIIP"}
+             ],
+             "samples": [
+               {"label": "F3 Netherlands", "images": {"observation": "static/images/compare/real_observation.jpg", "dip": "static/images/compare/real_dip.jpg", "diip": "static/images/compare/real_diip.jpg", "safe": "static/images/compare/real_safe.jpg"}}
+             ]}
+          </script>
+        </div>
+      </div>
+      <div class="column">
+        <div class="content">
+          <p>
+            Field data has no clean ground truth; the green box in the input marks the gas chimney zone. DIP imitates the
+            degraded input, DIIP is unstable, and SAFE recovers coherent reflectors through the chimney while preserving
+            the surrounding geology.
+          </p>
+          <p class="mb-2"><strong>Expert study.</strong> Five domain experts graded each method (0–10):</p>
+        </div>
+        <div class="fx-bars">
+          <script type="application/json">
+            {"autoplay": true, "interval": 2800,
+             "selectors": [{"label": "Criterion", "options": ["Continuity", "Realism", "Chimney"]}],
+             "max": 10, "decimals": 1,
+             "series": [
+               {"label": "DIP", "values": {"0": 8, "1": 8, "2": 1}},
+               {"label": "DIIP", "values": {"0": 1, "1": 1, "2": 1}},
+               {"label": "SAFE (ours)", "ours": true, "values": {"0": 6, "1": 7, "2": 8}}
+             ]}
+          </script>
+        </div>
+        <p class="table-caption mt-2">
+          DIP grades high on continuity and geological realism because it stays close to the input, but fails on chimney
+          reconstruction. SAFE is the only method graded highly on chimney reconstruction.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="analysis">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Analysis</h2>
+    <h3 class="title is-5">Frequency guidance brings the spectrum closer to the ground truth</h3>
+    <div class="fx-player">
+      <script type="application/json">
+        {"steps": ["Iteration 10", "Iteration 50", "Iteration 100", "Iteration 200"], "interval": 1500,
+         "panels": [
+           {"label": "Unconditional sampling", "frames": ["static/images/frames/freq_base_10.jpg", "static/images/frames/freq_base_50.jpg", "static/images/frames/freq_base_100.jpg", "static/images/frames/freq_base_200.jpg"]},
+           {"label": "With frequency guidance", "ours": true, "frames": ["static/images/frames/freq_safe_10.jpg", "static/images/frames/freq_safe_50.jpg", "static/images/frames/freq_safe_100.jpg", "static/images/frames/freq_safe_200.jpg"]}
+         ],
+         "reference": {"label": "Ground-truth spectrum", "src": "static/images/frames/freq_gt.jpg"}}
+      </script>
+    </div>
+    <p class="figure-caption">
+      Frequency-domain evolution during initial-noise optimization. With guidance, excess energy near the spectrum corners
+      is reduced, and by iteration 200 the spectrum agrees more closely with the ground truth.
+    </p>
+
+    <h3 class="title is-5 mt-6">The orientation loss keeps reflectors continuous</h3>
+    <div class="fx-player">
+      <script type="application/json">
+        {"steps": ["Iteration 0", "Iteration 10", "Iteration 50", "Iteration 200"], "interval": 1500,
+         "panels": [
+           {"label": "Without orientation loss", "frames": ["static/images/frames/orient_base_0.jpg", "static/images/frames/orient_base_10.jpg", "static/images/frames/orient_base_50.jpg", "static/images/frames/orient_base_200.jpg"]},
+           {"label": "With orientation loss", "ours": true, "frames": ["static/images/frames/orient_safe_0.jpg", "static/images/frames/orient_safe_10.jpg", "static/images/frames/orient_safe_50.jpg", "static/images/frames/orient_safe_200.jpg"]}
+         ]}
+      </script>
+    </div>
+    <p class="figure-caption">
+      Intermediate reconstructions during optimization. With the orientation loss, coherent layers form earlier, and at
+      iteration 200 continuity is better preserved through the disturbed region.
+    </p>
+
+    <h3 class="title is-5 mt-6">Component ablation</h3>
+    <div class="fx-bars">
+      <script type="application/json">
+        {"autoplay": true, "interval": 3200,
+         "selectors": [{"label": "Metric", "options": ["SSIM", "PSNR (dB)", "Corr"]}],
+         "max": {"0": 1, "1": 25, "2": 1}, "decimals": 2,
+         "series": [
+           {"label": "Pixel-wise baseline", "values": {"0": 0.52, "1": 20.45, "2": 0.63}},
+           {"label": "w/o frequency guidance", "values": {"0": 0.66, "1": 21.79, "2": 0.79}},
+           {"label": "w/o orientation loss", "values": {"0": 0.58, "1": 22.68, "2": 0.71}},
+           {"label": "w/o Gaussian filtering", "values": {"0": 0.63, "1": 21.42, "2": 0.75}},
+           {"label": "SAFE (full)", "ours": true, "values": {"0": 0.72, "1": 23.85, "2": 0.81}}
+         ]}
+      </script>
+    </div>
+    <p class="table-caption mt-2">
+      The baseline uses only pixel-wise noise-space optimization; "w/o Gaussian filtering" keeps the orientation loss but uses
+      unfiltered guidance (\(\mathbf G_t=\mathbf I\)). Each component helps and the combination is best. Unfiltered guidance
+      even scores below no guidance: forcing agreement with misaligned observations introduces reconstruction errors.
+    </p>
+
+    <h3 class="title is-5 mt-6">Simultaneous vs. sequential optimization</h3>
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <img src="static/images/optimization_trajectories.jpg" alt="Optimization trajectories on a 2D loss landscape for two samples: simultaneous optimization in red moves straight toward the ground truth star, sequential optimization in blue detours and ends farther away">
+        <p class="figure-caption">
+          Trajectories of 32 runs from different initial noises, projected onto a 2D loss landscape (star: ground truth).
+          Simultaneous optimization (red) heads toward the ground truth from early iterations; sequential optimization (blue)
+          drifts into high-loss regions, changes direction when frequency guidance starts, and converges farther away.
+        </p>
+      </div>
+    </div>
+
+    <div class="content has-text-justified mt-5">
+      <p>
+        <strong>Limitations.</strong> Like other diffusion-based solvers, SAFE is slower than feed-forward networks because
+        it runs iterative sampling inside an optimization loop. Seismic interpretation is inherently non-unique, so SAFE
+        supports interpreters rather than replacing them. It currently handles 2D images; extending it to 3D volumes is
+        future work.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- TODO: add a BibTeX section (see projects/_template) once the paper is public. -->
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <p>
+        Page template adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  });
+</script>
+</body>
+</html>

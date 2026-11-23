@@ -1,1 +1,9 @@
 jonbarron.github.io
+.DS_Store
+.vscode/
+
+# Paper source archives (unpublished manuscripts; too large for GitHub)
+*.zip
+
+# Poster build output (published copies live in projects/<name>/static/)
+projects/_posters/*.pdf

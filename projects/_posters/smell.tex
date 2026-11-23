@@ -1,0 +1,145 @@
+% ScentJEPA (smell-guided grasping) poster -- Stanford format, 48 x 36 in landscape.
+% Build:  cd projects/_posters && tectonic smell.tex
+% Then copy smell.pdf to ../smell/static/poster.pdf (see README.md).
+\documentclass{article}
+\usepackage{stanfordposter}
+\usepackage{pifont}
+\graphicspath{{figures/smell/}}
+
+\newcommand{\scent}{\textbf{ScentJEPA}}
+\newcommand{\zs}{\mathbf{z}_{s}}
+\newcommand{\zvt}{\mathbf{z}_{vt}}
+\newcommand{\Lc}{\mathcal{L}}
+\newcommand{\cmark}{{\color{paloalto}\ding{51}}}
+\newcommand{\xmark}{{\color{stone}\ding{55}}}
+
+\postertitle{Learning Vision-Language-Olfaction Perception\\for Robotic Grasping}
+\postersubtitle{ScentJEPA: non-contrastive predictive learning that lets robots grasp by smell}
+% TODO before printing: replace with the real author list and affiliations.
+\posterauthors{Anonymous Authors}
+\posteraffiliations{}
+\posterurl{https://giabao804.github.io/projects/smell/}
+\posterurltext{giabao804.github.io/projects/smell}
+\posternote{Under review}
+
+\begin{document}
+\makeposterframe
+
+% =====================================================================  Column 1
+\begin{postercolumn}{0pt}{\colwidth}
+\begin{pblock}{Why Smell?}
+Robots perceive with vision, touch and language, yet \textbf{olfaction} is largely unexplored. Objects that look alike can differ in chemical properties that only smell reveals.
+\pfig[0.86\linewidth]{intro.pdf}{``Grasp the coffee cup'': (a) vision alone cannot tell three similar cups apart; (b) olfactory sensing identifies the right one.}
+\end{pblock}
+
+\begin{pblock}{Key Question}
+\begin{keybox}
+Is \textbf{contrastive alignment} (CLIP-style) right when modalities only \emph{partially} overlap?\\[0.3em]
+Smell signals are noisy, temporally varying and only partly correlated with appearance. Forcing them into one shared geometry discards smell-specific information.\\[0.3em]
+\textbf{Our answer:} keep a latent space per modality and learn to \textbf{predict} across them (JEPA).
+\end{keybox}
+\end{pblock}
+
+\begin{pblock}{Vision-Language-Olfaction Data}
+We enrich the NYS dataset (${\sim}$7,000 smell-image pairs) with a structured description from Qwen3-VL-8B, turning each pair into a \textbf{smell-image-text triplet}.
+\pfig{context_generation.pdf}{A VLM describes the object, environment and scene from a primary and a context view.}
+\end{pblock}
+\end{postercolumn}
+
+% =====================================================================  Columns 2-3
+\begin{postercolumn}{\colx{1}}{\widecolwidth}
+\begin{pblock}{Smell-guided Grasping with ScentJEPA}
+\pfig[0.96\linewidth]{pipeline.pdf}{(a) A command is turned into a vision-text target $\zvt$; each candidate's smell is mapped into the same space and the best match is grasped. (b) \scent: an olfactory branch and a vision-text branch, linked by cross-modal predictors and regularized with SIGReg.}
+\vspace{0.1cm}
+\begin{minipage}[t]{\colwidth}
+\psub{\stepnum{1}\; S-JEPA olfactory pretraining}
+Smell is a multichannel time series $\mathbf{S}\!\in\!\mathbb{R}^{T\times C}$ ($T$ steps, $C$ sensor channels). We mask temporal-channel patches and predict their representations from a momentum (EMA) target encoder.
+\pfig[0.94\linewidth]{sjepa.pdf}{The pretrained context encoder becomes the olfactory encoder $f_s$.}
+\end{minipage}\hfill
+\begin{minipage}[t]{\colwidth}
+\psub{\stepnum{2}\; Cross-modal predictive learning}
+Frozen I-JEPA image and CLIP text encoders feed a fusion gate; vision or text is randomly masked (p\,=\,0.25 each). Directional predictors map between the two spaces:
+\[
+\Lc_{\mathrm{cross}}=\bigl\|g_{s\to vt}(\zs)-\mathrm{sg}(\zvt)\bigr\|^2+\bigl\|g_{vt\to s}(\zvt)-\mathrm{sg}(\zs)\bigr\|^2
+\]
+SIGReg pushes each space toward an isotropic Gaussian, preventing collapse \emph{without} sharing one geometry:
+\[
+\Lc=(1-\lambda_s-\lambda_{vt})\,\Lc_{\mathrm{cross}}+\lambda_s\,\mathrm{SIGReg}(\mathbf{Z}^{s})+\lambda_{vt}\,\mathrm{SIGReg}(\mathbf{Z}^{vt})
+\]
+\psub{\stepnum{3}\; Grasp by smell}
+Pick the candidate whose predicted semantics best match the command:
+\[
+i^{\star}=\arg\max_i\;\cos\bigl(\zvt,\;g_{s\to vt}(f_s(\mathbf{S}^{(i)}))\bigr)
+\]
+\end{minipage}
+\end{pblock}
+
+\begin{pblock}{Real-Robot Grasping}
+\begin{minipage}[t]{0.30\linewidth}
+\vspace{0pt}\centering\includegraphics[width=\linewidth]{robot_setup.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.665\linewidth}
+\vspace{0pt}
+UR5 arm, RealSense D435i camera and a Bosch BME688 kit with eight metal-oxide gas sensors. Each scene has 5--7 objects with 2--4 visually similar candidates (drinks, fruits, foods); every setting is repeated 30 times.
+\par\vspace{0.6cm}
+{\tablesize\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{\hspace{0.3em}}l*{3}{C}@{}}
+\toprule
+\textbf{Success rate} & $N{=}2$ & $N{=}3$ & $N{=}4$\\
+\midrule
+GroundSAM (vision only) & 0.53 & 0.43 & 0.31\\
++ CLIP-based smell & 0.56 & 0.43 & 0.39\\
+\oursrow + \textbf{ScentJEPA (ours)} & \textbf{0.63} & \textbf{0.56} & \textbf{0.51}\\
+\bottomrule
+\end{tabularx}}
+\par\vspace{0.4cm}
+{\captionsize\color{coolgrey}$N$: number of visually similar candidates. The gain over vision only grows with $N$: +0.10, +0.13, +0.20.}
+\end{minipage}
+\end{pblock}
+\end{postercolumn}
+
+% =====================================================================  Column 4
+\begin{postercolumn}{\colx{3}}{\colwidth}
+\begin{pblock}{Smell-Vision Retrieval}
+{\tablesize\setlength{\tabcolsep}{0.28em}\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{\hspace{0.3em}}l*{4}{C}@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Smell$\to$Vision}} & \multicolumn{2}{c}{\textbf{Vision$\to$Smell}}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Method} & R@1 & R@20 & R@1 & R@20\\
+\midrule
+NYS & -- & 43.10 & -- & --\\
+CLIP & 13.35 & 43.80 & 12.39 & 42.63\\
+SigLIP & 21.05 & 53.10 & 21.05 & 53.74\\
+ImageBind & 23.07 & 57.47 & 21.26 & 56.94\\
+LanguageBind\,(+text) & 10.36 & 41.24 & 11.64 & 41.88\\
+\midrule
+ScentJEPA & 36.96 & 62.82 & 34.29 & 61.82\\
+\oursrow\textbf{ScentJEPA\,(+text)} & \textbf{43.48} & \textbf{71.69} & \textbf{41.24} & \textbf{71.05}\\
+\bottomrule
+\end{tabularx}}
+\par\vspace{0.2cm}
+{\captionsize\color{coolgrey}Recall@k (\%) on NYS. All image and text encoders are frozen.}
+\pfig{smell_vision_retrieval.pdf}{Top-4 images retrieved for a smell query, ours vs.\ CLIP. Blue boxes: correct matches.}
+\end{pblock}
+
+\begin{pblock}{Closing the Modality Gap}
+\pfig[0.95\linewidth]{tsne.pdf}{t-SNE of smell (blue) and vision (orange) embeddings. Contrastive models leave separate clusters; \scent{} interleaves them.}
+\end{pblock}
+
+\begin{pblock}{Prediction Beats Contrast}
+{\tablesize\setlength{\tabcolsep}{0.3em}\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{\hspace{0.3em}}l*{2}{C}@{}}
+\toprule
+\textbf{Objective (full model)} & \textbf{S$\to$V R@1} & \textbf{V$\to$S R@1}\\
+\midrule
+InfoNCE (contrastive) & 35.57 & 35.89\\
+\oursrow\textbf{MSE prediction (ours)} & \textbf{43.48} & \textbf{41.24}\\
+\bottomrule
+\end{tabularx}}
+\par\vspace{0.2cm}
+{\captionsize\color{coolgrey}MSE beats InfoNCE for every model variant, direction and recall level (up to +8.45 points).}
+\end{pblock}
+\end{postercolumn}
+
+\end{document}

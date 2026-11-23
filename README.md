@@ -9,6 +9,30 @@ This repo is a lightweight personal homepage. The goal is to build fast, iterate
 - `script.js` for light interactions
 - `assets/` for images, logos, PDFs
 - `icons/` for social icons
+- `projects/` for one project page per paper
+
+## Project Pages
+
+Each paper gets its own folder, served at `/projects/<short-name>/`:
+
+```
+projects/
+├── static/            shared project.css, project.js and project-fx.js (animations, sliders, charts, video gallery)
+├── _template/         starting point (not published: Jekyll skips "_" folders)
+├── _posters/          LaTeX sources for the posters (not published; see its README)
+└── <short-name>/
+    ├── index.html
+    ├── static/images/ this paper's figures
+    └── static/poster.pdf (optional, built from projects/_posters)
+```
+
+To add a paper:
+
+1. `cp -r projects/_template projects/<short-name>` (lowercase, hyphens; don't rename once shared).
+2. Add figures to `projects/<short-name>/static/images/` and fill in every `TODO`.
+3. In `index.html`, link the paper's "project page" to `projects/<short-name>/index.html`.
+
+Keep pages light: embed videos from YouTube instead of committing large MP4s.
 
 ## Quick Start
 
