@@ -74,34 +74,32 @@ i^{\star}=\arg\max_i\;\cos\bigl(\zvt,\;g_{s\to vt}(f_s(\mathbf{S}^{(i)}))\bigr)
 \end{minipage}
 \end{pblock}
 
-\begin{pblock}{Real-Robot Grasping}
-\begin{minipage}[t]{0.30\linewidth}
-\vspace{0pt}\centering\includegraphics[width=\linewidth]{robot_setup.pdf}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.665\linewidth}
-\vspace{0pt}
-UR5 arm, RealSense D435i camera and a Bosch BME688 kit with eight metal-oxide gas sensors. Each scene has 5--7 objects with 2--4 visually similar candidates (drinks, fruits, foods); every setting is repeated 30 times.
-\par\vspace{0.6cm}
-{\tablesize\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\linewidth}{@{\hspace{0.3em}}l*{3}{C}@{}}
-\toprule
-\textbf{Success rate} & $N{=}2$ & $N{=}3$ & $N{=}4$\\
-\midrule
-GroundSAM (vision only) & 0.53 & 0.43 & 0.31\\
-+ CLIP-based smell & 0.56 & 0.43 & 0.39\\
-\oursrow + \textbf{ScentJEPA (ours)} & \textbf{0.63} & \textbf{0.56} & \textbf{0.51}\\
-\bottomrule
-\end{tabularx}}
-\par\vspace{0.4cm}
-{\captionsize\color{coolgrey}$N$: number of visually similar candidates. The gain over vision only grows with $N$: +0.10, +0.13, +0.20.}
-\end{minipage}
+\begin{pblock}{Smell-Vision Retrieval}
+\pfig[0.70\linewidth]{smell_vision_retrieval.pdf}{Top-4 images retrieved for a smell query, \scent{} (left) vs.\ CLIP (right). Blue boxes: correct matches.}
 \end{pblock}
 \end{postercolumn}
 
 % =====================================================================  Column 4
 \begin{postercolumn}{\colx{3}}{\colwidth}
-\begin{pblock}{Smell-Vision Retrieval}
-{\tablesize\setlength{\tabcolsep}{0.28em}\renewcommand{\arraystretch}{1.12}
+\begin{pblock}{Real-Robot Grasping}
+\pfig[0.66\linewidth]{robot_setup.pdf}{UR5 arm, RealSense D435i, eight BME688 gas sensors; 30 trials per setting.}
+\vspace{0.2cm}
+{\tablesize\setlength{\tabcolsep}{0.3em}\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{\hspace{0.3em}}l*{3}{C}@{}}
+\toprule
+\textbf{Success rate} & $N{=}2$ & $N{=}3$ & $N{=}4$\\
+\midrule
+GroundSAM (vision) & 0.53 & 0.43 & 0.31\\
++ CLIP-based smell & 0.56 & 0.43 & 0.39\\
+\oursrow + \textbf{ScentJEPA (ours)} & \textbf{0.63} & \textbf{0.56} & \textbf{0.51}\\
+\bottomrule
+\end{tabularx}}
+\par\vspace{0.2cm}
+{\captionsize\color{coolgrey}$N$: visually similar candidates per scene (5--7 objects).}
+\end{pblock}
+
+\begin{pblock}{Smell-Vision Retrieval Results}
+{\tablesize\setlength{\tabcolsep}{0.28em}\renewcommand{\arraystretch}{1.08}
 \begin{tabularx}{\linewidth}{@{\hspace{0.3em}}l*{4}{C}@{}}
 \toprule
 & \multicolumn{2}{c}{\textbf{Smell$\to$Vision}} & \multicolumn{2}{c}{\textbf{Vision$\to$Smell}}\\
@@ -120,11 +118,11 @@ ScentJEPA & 36.96 & 62.82 & 34.29 & 61.82\\
 \end{tabularx}}
 \par\vspace{0.2cm}
 {\captionsize\color{coolgrey}Recall@k (\%) on NYS. All image and text encoders are frozen.}
-\pfig{smell_vision_retrieval.pdf}{Top-4 images retrieved for a smell query, ours vs.\ CLIP. Blue boxes: correct matches.}
 \end{pblock}
 
-\begin{pblock}{Closing the Modality Gap}
-\pfig[0.95\linewidth]{tsne.pdf}{t-SNE of smell (blue) and vision (orange) embeddings. Contrastive models leave separate clusters; \scent{} interleaves them.}
+\begin{pblock}{Olfactory Learning}
+Similarity to the ground truth vs.\ retrieval rank. In olfactory space \scent{} peaks at R@1 and decays most sharply: the most discriminative smell embeddings.
+\vspace{0.2cm}\par\centering\includegraphics[width=\linewidth]{discriminativity.png}
 \end{pblock}
 
 \begin{pblock}{Prediction Beats Contrast}

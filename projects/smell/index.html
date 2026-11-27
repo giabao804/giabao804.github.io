@@ -11,7 +11,7 @@
   <link rel="icon" href="../../assets/logo/shortcut0.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -91,11 +91,10 @@
 </section>
 
 <div class="teaser">
-  <img src="static/images/teaser.jpg" style="max-width: 760px;" alt="Asked to grasp the coffee cup among three similar cups, a vision-only robot picks the wrong cup, while a robot with smell sensors picks the correct one">
+  <img src="static/images/teaser.jpg" style="max-width: 680px;" alt="Asked to grasp the coffee cup among three similar cups, a vision-only robot picks the wrong cup, while a robot with smell sensors picks the correct one">
   <p class="figure-caption">
-    Olfactory perception matters for grasping. (a) Vision and language alone may fail to distinguish visually similar
-    objects; (b) olfactory sensing provides complementary semantic information that lets the robot identify and grasp
-    the correct target.
+    <span class="caption-line">Olfactory perception matters for grasping. (a) Vision and language alone may fail to distinguish visually similar objects;</span>
+    <span class="caption-line">(b) olfactory sensing provides complementary semantic information that lets the robot identify and grasp the correct target.</span>
   </p>
 </div>
 
@@ -109,16 +108,24 @@
             Robotic perception has increasingly benefited from multimodal sensing, yet olfaction remains largely
             underexplored for robotic tasks despite providing chemical information that cannot be inferred reliably from
             vision or other modalities. This limitation is particularly critical when objects appear visually similar but
-            differ in latent properties detectable through smell. In this work, we introduce smell-guided robotic grasping,
-            a manipulation setting in which olfactory observations complement vision and language for object-level reasoning
-            and target selection. We show that conventional contrastive alignment is not ideally suited to olfactory learning
-            because smell signals are noisy, temporally varying, and only partially correlated with spatial visual features.
+            differ in latent properties detectable through smell.
+          </p>
+          <p>
+            In this work, we introduce smell-guided robotic grasping, a manipulation setting in which olfactory observations
+            complement vision and language for object-level reasoning and target selection. We show that conventional
+            contrastive alignment is not ideally suited to olfactory learning because smell signals are noisy, temporally
+            varying, and only partially correlated with spatial visual features.
+          </p>
+          <p>
             To tackle these challenges, we propose <strong>ScentJEPA</strong>, a multimodal predictive learning framework for
             olfactory robotic perception. ScentJEPA encodes chemotemporal olfactory signals and learns their semantic
             relationships with visual and linguistic representations through latent-space prediction, enabling
-            modality-specific structure to be preserved while supporting cross-modal alignment. We evaluate ScentJEPA on
-            smell–vision–text retrieval and smell-conditioned understanding tasks, where it consistently outperforms other
-            baselines. Finally, real-robot grasping experiments confirm the effectiveness of our approach.
+            modality-specific structure to be preserved while supporting cross-modal alignment.
+          </p>
+          <p>
+            We evaluate ScentJEPA on smell–vision–text retrieval and smell-conditioned understanding tasks, where it
+            consistently outperforms other baselines. Finally, real-robot grasping experiments confirm the effectiveness of
+            our approach.
           </p>
         </div>
       </div>
@@ -130,71 +137,64 @@
   <div class="container is-max-desktop">
     <h2 class="title is-3">Method</h2>
     <div class="key-box content">
-      <p class="mb-0">
-        <strong>Is contrastive alignment the right objective for smell?</strong> CLIP-style training pulls paired samples
-        together and pushes others apart in one shared space. But smell is noisy, evolves over time, and encodes chemical
-        properties that only partly correspond to appearance. ScentJEPA instead keeps a latent space per modality and learns
-        to <em>predict</em> one modality's representation from the other.
-      </p>
+      <p class="key-question">Is contrastive alignment the right objective for smell?</p>
+      <p>CLIP-style training pulls paired samples together and pushes others apart in one shared space.</p>
+      <p>But smell is noisy, evolves over time, and encodes chemical properties that only partly correspond to appearance.</p>
+      <p>ScentJEPA instead keeps a latent space per modality and learns to <em>predict</em> one modality's representation from the other.</p>
     </div>
     <img src="static/images/pipeline.jpg" alt="ScentJEPA overview: (a) smell-guided grasping, where a VLM turns the command into a vision-text target and each candidate's smell is matched against it; (b) the ScentJEPA architecture with an olfactory branch and a vision-text branch linked by predictors">
     <p class="figure-caption">
-      (a) Smell-guided object selection and grasping through vision–text latent-space matching. (b) ScentJEPA:
-      non-contrastive cross-modal predictive learning that jointly aligns smell \(\mathbf S\), vision \(\mathbf I\) and
-      language \(\mathbf e\) representations.
+      <span class="caption-line">(a) Smell-guided object selection and grasping through vision–text latent-space matching.</span>
+      <span class="caption-line">(b) ScentJEPA: non-contrastive cross-modal predictive learning that jointly aligns smell \(\mathbf S\), vision \(\mathbf I\) and language \(\mathbf e\) representations.</span>
     </p>
 
-    <h3 class="title is-5 mt-6">Vision-language-olfaction data</h3>
-    <div class="columns is-vcentered">
-      <div class="column is-half">
-        <div class="content has-text-justified">
-          <p>
-            Starting from the NYS dataset (about 7,000 smell-image pairs), a vision-language model (Qwen3-VL-8B) writes a
-            structured description of each sample: the object, its environment and the broader scene. This adds
-            contextual cues that are absent or ambiguous in the image and turns every pair into a smell-image-text triplet.
-          </p>
-        </div>
-      </div>
-      <div class="column is-half">
-        <img src="static/images/context_generation.jpg" alt="Context generation: a prompt and two image views of a banana go to a VLM, which outputs object, environment, context and ambient smells">
-      </div>
-    </div>
-
-    <div class="columns mt-5">
+    <div class="columns mt-6 method-row">
       <div class="column">
         <div class="box method-card">
-          <h3 class="title is-5"><span class="step">1</span>S-JEPA olfactory pretraining</h3>
+          <h3 class="title is-5"><span class="step">1</span>Vision-language-olfaction data</h3>
           <div class="content">
             <p>
-              A smell observation is a multichannel time series \(\mathbf S\in\mathbb R^{T\times C}\). Following I-JEPA,
-              temporal-channel patches are masked, and a predictor estimates their representations from a momentum (EMA)
-              target encoder with an MSE loss. The context encoder becomes the olfactory encoder \(f_s\).
+              Starting from the NYS dataset (~7,000 smell-image pairs), a VLM (Qwen3-VL-8B) writes a structured
+              description of each sample: the object, its environment and the broader scene. These contextual cues,
+              absent or ambiguous in the image, turn every pair into a smell-image-text triplet.
             </p>
-            <img src="static/images/sjepa.png" alt="S-JEPA pretraining: masked smell patches go through a context encoder and predictor, compared with an EMA target encoder via an MSE loss">
+            <img src="static/images/context_generation.jpg" alt="Context generation: a prompt and two image views of a banana go to a VLM, which outputs object, environment, context and ambient smells">
           </div>
         </div>
       </div>
       <div class="column">
         <div class="box method-card">
-          <h3 class="title is-5"><span class="step">2</span>Cross-modal predictive learning</h3>
+          <h3 class="title is-5"><span class="step">2</span>S-JEPA olfactory pretraining</h3>
           <div class="content">
             <p>
-              Frozen I-JEPA image and CLIP text encoders feed a fusion gate with a modality mask (vision or text is dropped
-              with probability 0.25 each). Directional predictors map between the smell and vision-text spaces, with
-              stop-gradient targets:
+              A smell observation is a multichannel time series \(\mathbf S\in\mathbb R^{T\times C}\). Following I-JEPA,
+              temporal-channel patches are masked, and a predictor estimates their representations from an EMA target
+              encoder with an MSE loss. The context encoder becomes the olfactory encoder \(f_s\).
             </p>
-            <div class="math-block">$$\mathcal L_{\mathrm{cross}}=\bigl\|g_{s\to vt}(\mathbf z_s)-\operatorname{sg}(\mathbf z_{vt})\bigr\|_2^2+\bigl\|g_{vt\to s}(\mathbf z_{vt})-\operatorname{sg}(\mathbf z_s)\bigr\|_2^2$$</div>
-            <p>
-              SIGReg pushes each space toward an isotropic Gaussian, preventing collapse without forcing a shared geometry:
-            </p>
-            <div class="math-block">$$\mathcal L=(1-\lambda_s-\lambda_{vt})\,\mathcal L_{\mathrm{cross}}+\lambda_s\operatorname{SIGReg}(\mathbf Z^{s})+\lambda_{vt}\operatorname{SIGReg}(\mathbf Z^{vt})$$</div>
+            <img src="static/images/sjepa.png" alt="S-JEPA pretraining: masked smell patches go through a context encoder and predictor, compared with an EMA target encoder via an MSE loss">
           </div>
         </div>
       </div>
     </div>
 
     <div class="box method-card mt-5">
-      <h3 class="title is-5"><span class="step">3</span>Grasping by smell</h3>
+      <h3 class="title is-5"><span class="step">3</span>Cross-modal predictive learning</h3>
+      <div class="content">
+        <p>
+          Frozen I-JEPA image and CLIP text encoders feed a fusion gate with a modality mask (vision or text is dropped
+          with probability 0.25 each). Directional predictors map between the smell and vision-text spaces, with
+          stop-gradient targets:
+        </p>
+        <div class="math-block">$$\mathcal L_{\mathrm{cross}}=\bigl\|g_{s\to vt}(\mathbf z_s)-\operatorname{sg}(\mathbf z_{vt})\bigr\|_2^2+\bigl\|g_{vt\to s}(\mathbf z_{vt})-\operatorname{sg}(\mathbf z_s)\bigr\|_2^2$$</div>
+        <p>
+          SIGReg pushes each space toward an isotropic Gaussian, preventing collapse without forcing a shared geometry:
+        </p>
+        <div class="math-block">$$\mathcal L=(1-\lambda_s-\lambda_{vt})\,\mathcal L_{\mathrm{cross}}+\lambda_s\operatorname{SIGReg}(\mathbf Z^{s})+\lambda_{vt}\operatorname{SIGReg}(\mathbf Z^{vt})$$</div>
+      </div>
+    </div>
+
+    <div class="box method-card mt-5">
+      <h3 class="title is-5"><span class="step">4</span>Grasping by smell</h3>
       <div class="content">
         <p>
           A VLM turns the command and camera view into a target description, encoded as \(\mathbf z_{vt}\). GroundSAM proposes
@@ -252,12 +252,14 @@
      "src": "static/videos/coffee_succ.mp4",
      "poster": "static/videos/coffee_succ.jpg",
      "outcome": "success",
+     "badge": "With smell",
      "label": "Grasps the coffee"
     },
     {
      "src": "static/videos/coffee_fail.mp4",
      "poster": "static/videos/coffee_fail.jpg",
      "outcome": "failure",
+     "badge": "Vision only",
      "label": "Grasps a different object"
     }
    ]
@@ -270,18 +272,21 @@
      "src": "static/videos/lemon_succ.mp4",
      "poster": "static/videos/lemon_succ.jpg",
      "outcome": "success",
+     "badge": "With smell",
      "label": "Grasps the lemon"
     },
     {
      "src": "static/videos/lemon_fail_orange.mp4",
      "poster": "static/videos/lemon_fail_orange.jpg",
      "outcome": "failure",
+     "badge": "Vision only",
      "label": "Grasps the orange instead"
     },
     {
      "src": "static/videos/lemon_fail_toy.mp4",
      "poster": "static/videos/lemon_fail_toy.jpg",
      "outcome": "failure",
+     "badge": "Vision only",
      "label": "Grasps a toy instead"
     }
    ]
@@ -294,12 +299,14 @@
      "src": "static/videos/pizza_succ.mp4",
      "poster": "static/videos/pizza_succ.jpg",
      "outcome": "success",
+     "badge": "With smell",
      "label": "Grasps the pizza"
     },
     {
      "src": "static/videos/pizza_fail.mp4",
      "poster": "static/videos/pizza_fail.jpg",
      "outcome": "failure",
+     "badge": "Vision only",
      "label": "Grasps a different object"
     }
    ]
@@ -309,41 +316,25 @@
       </script>
     </div>
     <p class="figure-caption">
-      Real-robot rollouts among visually similar objects, including failure cases where the robot grasps the wrong object.
-      Videos start in real time; use the speed buttons to play them up to 10× faster.
+      Real-robot rollouts among visually similar objects.
     </p>
 
-    <h3 class="title is-5 mt-6">Setup and success rates</h3>
-    <div class="columns is-vcentered">
-      <div class="column is-half">
-        <img src="static/images/robot_setup.jpg" alt="Robot setup: a UR5 arm with a RealSense D435i camera and BME688 smell sensors over a table of objects, with a pipeline of GroundSAM, ScentJEPA, grasp detection, trajectory optimization and robot controller">
-      </div>
-      <div class="column is-half">
-        <div class="content has-text-justified">
-          <p>
-            A UR5 arm carries an Intel RealSense D435i RGB-D camera and a Bosch BME688 kit with eight metal-oxide gas sensors.
-            GroundSAM detects visually similar candidates, ScentJEPA selects the target by smell-semantic matching, and MoveIt&nbsp;2
-            plans the grasp. Each scene holds 5–7 objects, including 2–4 visually similar candidates from the drinks, fruits
-            and foods groups; every setting is repeated 30 times.
-          </p>
-        </div>
-        <div class="fx-bars">
-          <script type="application/json">
-            {"autoplay": true, "interval": 2600,
-             "selectors": [{"label": "Look-alike candidates", "options": ["N = 2", "N = 3", "N = 4"]}],
-             "max": 1, "decimals": 2,
-             "series": [
-               {"label": "GroundSAM (vision only)", "values": {"0": 0.53, "1": 0.43, "2": 0.31}},
-               {"label": "+ CLIP-based smell", "values": {"0": 0.56, "1": 0.43, "2": 0.39}},
-               {"label": "+ ScentJEPA (ours)", "ours": true, "values": {"0": 0.63, "1": 0.56, "2": 0.51}}
-             ]}
-          </script>
-        </div>
-        <p class="table-caption mt-2">
-          Grasp success rate. As look-alike candidates increase, vision alone drops to 0.31 while ScentJEPA keeps 0.51.
-        </p>
-      </div>
+    <h3 class="title is-5 mt-6">Success rates</h3>
+    <div class="fx-bars">
+      <script type="application/json">
+        {"autoplay": true, "interval": 2600,
+         "selectors": [{"label": "Look-alike candidates", "options": ["N = 2", "N = 3", "N = 4"]}],
+         "max": 1, "decimals": 2,
+         "series": [
+           {"label": "GroundSAM (vision only)", "values": {"0": 0.53, "1": 0.43, "2": 0.31}},
+           {"label": "+ CLIP-based smell", "values": {"0": 0.56, "1": 0.43, "2": 0.39}},
+           {"label": "+ ScentJEPA (ours)", "ours": true, "values": {"0": 0.63, "1": 0.56, "2": 0.51}}
+         ]}
+      </script>
     </div>
+    <p class="table-caption mt-2">
+      Grasp success rate. As look-alike candidates increase, vision alone drops to 0.31 while ScentJEPA keeps 0.51.
+    </p>
     <div class="content has-text-justified">
       <p>
         <strong>Limitations.</strong> Experiments run under controlled olfactory conditions with well-separated odor
@@ -462,7 +453,8 @@
     </details>
 
     <h3 class="title is-5 mt-6">Smell discriminativity</h3>
-    <img src="static/images/discriminativity.png" alt="Mean cosine similarity between the ground-truth item and top-k retrievals: nearly flat in visual space for all methods, but decaying sharply in olfactory space for ScentJEPA">
+    <!-- 820px: the plot's labels then render at the page's 16px body-text size (cap/x-height matched). -->
+    <img src="static/images/discriminativity.png" class="figure-sized" style="max-width: 820px;" alt="Mean cosine similarity between the ground-truth item and top-k retrievals: nearly flat in visual space for all methods, but decaying sharply in olfactory space for ScentJEPA">
     <p class="figure-caption">
       Mean cosine similarity between the ground-truth item and its top-\(k\) retrievals. Visual spaces are nearly flat for
       every method; in olfactory space ScentJEPA has the highest similarity at R@1 and the sharpest decay toward R@50,
@@ -501,15 +493,6 @@
 
 <!-- TODO: add a BibTeX section (see projects/_template) once the paper is public. -->
 
-<footer class="footer">
-  <div class="container">
-    <div class="content has-text-centered">
-      <p>
-        Page template adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
-      </p>
-    </div>
-  </div>
-</footer>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {

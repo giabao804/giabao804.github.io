@@ -11,7 +11,7 @@
   <link rel="icon" href="../../assets/logo/shortcut0.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -47,7 +47,7 @@
     <div class="container is-max-desktop">
       <div class="columns is-centered">
         <div class="column has-text-centered">
-          <h1 class="title is-2 publication-title"><span class="title-accent"><em>SAFE</em></span>: Learning to Enhance Gas Chimney Images via Structure-aware Frequency-guided Diffusion Prior</h1>
+          <h1 class="title is-2 publication-title title-rows"><span class="title-row"><span class="title-accent"><em>SAFE</em></span>: Learning to Enhance Gas Chimney Images</span> <span class="title-row">via Structure-aware Frequency-guided Diffusion Prior</span></h1>
 
           <!-- TODO: replace with the real author list (link Bao Truong to ../../index.html) once the paper is public. -->
           <div class="is-size-5 publication-authors">
@@ -86,7 +86,7 @@
 </section>
 
 <div class="teaser">
-  <img src="static/images/teaser.jpg" alt="Spatial and frequency views of a gas chimney input, the ground truth, an unconditional diffusion enhancement, and the SAFE result">
+  <img src="static/images/teaser.jpg" style="max-width: 600px;" alt="Spatial and frequency views of a gas chimney input, the ground truth, an unconditional diffusion enhancement, and the SAFE result">
   <p class="figure-caption">
     Spatial (top) and frequency (bottom) views of (a) the gas chimney input, (b) the ground truth,
     (c) unconditional enhancement and (d) SAFE. Unguided sampling mismatches both structure and spectrum;
@@ -149,9 +149,8 @@
             </p>
             <div class="math-block">$$\begin{aligned}\mathcal L_{\mathrm{freq}}&=\tfrac12\bigl\|\mathbf G_t(\mathbf y-\hat{\mathbf x}_{0|t})\bigr\|_2^2\\&=\tfrac12\sum_{\mathbf k} e^{-\sigma_t^2\|\mathbf k\|_2^2}\,\bigl|\mathcal F(\mathbf y-\hat{\mathbf x}_{0|t})(\mathbf k)\bigr|^2\end{aligned}$$</div>
             <p>
-              Low frequencies dominate the consistency term, while misalignment-sensitive high frequencies are
-              down-weighted. The filter width shrinks during sampling, so guidance moves from coarse reflector
-              structure to fine detail:
+              Low frequencies dominate the consistency term and misalignment-sensitive high frequencies are
+              down-weighted. The filter narrows during sampling, moving guidance from coarse structure to fine detail:
             </p>
             <div class="math-block">$$\sigma_t=\sigma\,(1+t/T).$$</div>
           </div>
@@ -162,13 +161,12 @@
           <h3 class="title is-5"><span class="step">2</span>Orientation-aware latent optimization</h3>
           <div class="content">
             <p>
-              Local reflector orientations are estimated from the degraded image with the smoothed structure tensor;
-              \(\mathbf v_2\) is the eigenvector of minimum variance, i.e. the direction along the reflector:
+              Reflector orientations are estimated from the degraded image with the smoothed structure tensor
+              \(\mathbf S(p)=G_\sigma*(\nabla\mathbf y\,\nabla\mathbf y^{\top})(p)\), whose minimum-variance eigenvector
+              \(\mathbf v_2\) points along the reflector. Penalizing change along \(\mathbf v_2\) keeps reflectors continuous:
             </p>
-            <div class="math-block">$$\mathbf S(p)=G_\sigma*\bigl(\nabla\mathbf y\,\nabla\mathbf y^{\top}\bigr)(p)$$</div>
-            <p>Penalizing change along that direction keeps reflectors continuous:</p>
             <div class="math-block">$$\mathcal L_{\mathrm{oriented}}=\frac1n\sum_p\bigl(\nabla\hat{\mathbf x}_0(p)\cdot\mathbf v_2(p)\bigr)^2$$</div>
-            <p>It is combined with pixel fidelity into the spatial objective used to optimize the initial noise:</p>
+            <p>Combined with pixel fidelity, it forms the spatial objective for the initial noise:</p>
             <div class="math-block">$$\mathcal L_{\mathrm{spatial}}=\alpha_1\mathcal L_{\mathrm{MSE}}+\alpha_2\mathcal L_{\mathrm{oriented}}$$</div>
           </div>
         </div>
@@ -179,62 +177,77 @@
 
 <section class="section" id="theory">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Why a Gaussian Filter?</h2>
+    <h2 class="title is-3">Theoretical Analysis</h2>
     <div class="content has-text-justified">
       <p>
-        Gas-induced velocity changes shift reflector positions. SAFE isolates this with a local reference in which the
-        observation is a randomly translated copy of the clean image, \(\mathbf y=\mathcal T_{\mathbf D}\mathbf x_0+\boldsymbol\epsilon_y\).
-        A translation changes only the Fourier phase, so the question becomes how much phase coherence survives
-        when reflector positions are uncertain.
+        Inside a gas chimney, velocity perturbations displace reflectors locally. Within a small window we therefore model
+        the observation as a randomly translated, noisy copy of the clean section,
+        \(\mathbf y=\mathcal T_{\mathbf D}\mathbf x_0+\boldsymbol\epsilon_y\), where \(\mathbf D\) is a random displacement.
+        A translation acts on the Fourier transform only through a phase factor,
+        \([\mathcal F\mathcal T_{\mathbf D}\mathbf x_0](\mathbf k)=e^{-i\langle\mathbf k,\mathbf D\rangle}[\mathcal F\mathbf x_0](\mathbf k)\),
+        so the question is how much phase coherence survives under positional uncertainty, and how the guidance should
+        weight each frequency accordingly.
       </p>
     </div>
     <div class="columns is-centered mt-2">
-      <div class="column is-half">
+      <div class="column is-one-third">
         <div class="fx-player is-wide">
           <script type="application/json">
-            {"steps": ["Clean section", "Displaced observation"], "aspect": "15 / 8", "interval": 1500,
+            {"steps": ["Clean", "Displaced"], "aspect": "15 / 8", "interval": 1500,
              "panels": [{"label": "Same layers, slightly shifted", "frames": ["static/images/frames/shift_clean.jpg", "static/images/frames/shift_displaced.jpg"]}]}
           </script>
         </div>
       </div>
-      <div class="column is-half">
+      <div class="column is-one-third">
         <div class="fx-player is-wide">
           <script type="application/json">
-            {"steps": ["Pixel residual", "Gaussian-filtered residual"], "aspect": "15 / 8", "interval": 1500,
+            {"steps": ["Raw residual", "Filtered residual"], "aspect": "15 / 8", "interval": 1500,
              "panels": [{"label": "Their difference", "frames": ["static/images/frames/shift_residual.jpg", "static/images/frames/shift_filtered.jpg"], "ours": true}]}
           </script>
         </div>
       </div>
     </div>
     <p class="figure-caption mb-5">
-      An illustrative displacement experiment. Similar layers at slightly different positions leave a large pixel residual;
-      Gaussian filtering suppresses these shift-sensitive fine-scale differences.
+      Small displacements of otherwise identical layers leave a large pixel residual; Gaussian filtering suppresses these
+      shift-sensitive fine-scale differences.
     </p>
-    <div class="key-box content">
-      <p>
-        <strong>Mean phase response.</strong> If \(\mathbf D\sim\mathcal N(\mathbf 0,\tau_D^2\mathbf I)\), then
-        \(\mathbb E\bigl[[\mathcal F\mathbf y](\mathbf k)\mid\mathbf x_0\bigr]=e^{-\tau_D^2\|\mathbf k\|_2^2/2}\,[\mathcal F\mathbf x_0](\mathbf k)\):
-        uncertain translations attenuate high frequencies most. The guidance filter \(\mathbf G_t^{\top}\mathbf G_t\) matches
-        this shape when \(\sigma_t^2=\tau_D^2/2\).
-      </p>
-      <p>
-        <strong>Displacement sensitivity.</strong> For a noise-free displaced observation,
-        \(\mathbb E\bigl\|\mathbf G_t(\mathbf y-\mathbf x_0)\bigr\|_2^2\le\dfrac{\mathbb E\|\mathbf D\|_2^2}{e\,\sigma_t^2}\,\|\mathbf x_0\|_2^2\):
-        a wider filter shrinks the misalignment error.
-      </p>
-      <p class="mb-0">
-        <strong>Deviation of filtered guidance.</strong> A second bound shows that stronger smoothing reduces the
-        displacement and noise terms but can suppress useful detail. This trade-off motivates the coarse-to-fine schedule.
+
+    <div class="prop">
+      <p class="prop-head"><span class="prop-tag">Proposition 1</span> Mean phase response</p>
+      <p>If \(\mathbf D\sim\mathcal N(\mathbf 0,\tau_D^2\mathbf I)\) and \(\boldsymbol\epsilon_y\) has zero mean, then</p>
+      <div class="math-block">$$\mathbb E\bigl[[\mathcal F\mathbf y](\mathbf k)\,\big|\,\mathbf x_0\bigr]=e^{-\tau_D^2\|\mathbf k\|_2^2/2}\,[\mathcal F\mathbf x_0](\mathbf k).$$</div>
+      <p class="prop-note">
+        Positional uncertainty acts as a Gaussian low-pass filter on the expected observation. The guidance operator
+        \(\mathbf G_t^{\top}\mathbf G_t\), with frequency response \(e^{-\sigma_t^2\|\mathbf k\|_2^2}\), reproduces this
+        attenuation exactly when \(\sigma_t^2=\tau_D^2/2\).
       </p>
     </div>
-    <div class="columns is-centered">
-      <div class="column is-two-thirds">
-        <img src="static/images/theory_check.png" alt="Normalized RMS residual versus displacement standard deviation: unfiltered residuals grow quickly, Gaussian-filtered residuals stay low and below the translation bound">
-        <p class="figure-caption">
-          Normalized RMS residuals on synthetic sections warped by smooth random fields, before and after Gaussian filtering.
-          Grey curves show the translation-based prediction; the dashed line is the bound.
-        </p>
-      </div>
+
+    <div class="prop">
+      <p class="prop-head"><span class="prop-tag">Theorem 1</span> Displacement sensitivity</p>
+      <p>For a noise-free displaced observation (\(\boldsymbol\epsilon_y=\mathbf 0\)),</p>
+      <div class="math-block">$$\mathbb E\bigl\|\mathbf G_t(\mathbf y-\mathbf x_0)\bigr\|_2^2\;\le\;\frac{\mathbb E\|\mathbf D\|_2^2}{e\,\sigma_t^2}\,\|\mathbf x_0\|_2^2.$$</div>
+      <p class="prop-note">
+        The filtered misalignment error decays as \(1/\sigma_t^2\): a wider filter makes the guidance insensitive to
+        reflector shifts.
+      </p>
+    </div>
+
+    <div class="prop">
+      <p class="prop-head"><span class="prop-tag">Theorem 2</span> Deviation of filtered guidance</p>
+      <p class="prop-note">
+        The deviation of the filtered guidance from its displacement-free counterpart is bounded by a displacement term and
+        a noise term, both of which decrease as \(\sigma_t\) grows. Stronger smoothing, however, also removes informative
+        high-frequency content, so no single filter width is optimal.
+      </p>
+    </div>
+
+    <div class="key-box content">
+      <p class="mb-0">
+        <strong>Implication.</strong> SAFE resolves this trade-off with the coarse-to-fine schedule
+        \(\sigma_t=\sigma\,(1+t/T)\): strong smoothing at early, high-noise steps aligns coarse reflector structure robustly,
+        and the filter narrows as \(t\to 0\) to recover fine detail.
+      </p>
     </div>
   </div>
 </section>
@@ -322,7 +335,7 @@
         {"default": "measurement",
          "right": {"key": "safe", "label": "SAFE"},
          "reference": {"key": "gt", "label": "Ground truth"},
-         "columns": "minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr)",
+         "columns": "minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr)",
          "options": [
            {"key": "measurement", "label": "Gas chimney input"},
            {"key": "swintrans", "label": "SwinTrans"},
@@ -338,10 +351,6 @@
          ]}
       </script>
       <div class="fx-compare-aside content">
-        <p>
-          Drag across the chimney: the left side shows the selected input or baseline, the right side shows SAFE, with the
-          ground truth alongside.
-        </p>
         <p>
           DIP overfits the input noise, while BIRD and DIIP produce plausible structures with noticeable errors from
           pixel-wise consistency alone. SAFE reconstructs the layers inside the chimney.
@@ -404,38 +413,7 @@
 <section class="section" id="analysis">
   <div class="container is-max-desktop">
     <h2 class="title is-3">Analysis</h2>
-    <h3 class="title is-5">Frequency guidance brings the spectrum closer to the ground truth</h3>
-    <div class="fx-player">
-      <script type="application/json">
-        {"steps": ["Iteration 10", "Iteration 50", "Iteration 100", "Iteration 200"], "interval": 1500,
-         "panels": [
-           {"label": "Unconditional sampling", "frames": ["static/images/frames/freq_base_10.jpg", "static/images/frames/freq_base_50.jpg", "static/images/frames/freq_base_100.jpg", "static/images/frames/freq_base_200.jpg"]},
-           {"label": "With frequency guidance", "ours": true, "frames": ["static/images/frames/freq_safe_10.jpg", "static/images/frames/freq_safe_50.jpg", "static/images/frames/freq_safe_100.jpg", "static/images/frames/freq_safe_200.jpg"]}
-         ],
-         "reference": {"label": "Ground-truth spectrum", "src": "static/images/frames/freq_gt.jpg"}}
-      </script>
-    </div>
-    <p class="figure-caption">
-      Frequency-domain evolution during initial-noise optimization. With guidance, excess energy near the spectrum corners
-      is reduced, and by iteration 200 the spectrum agrees more closely with the ground truth.
-    </p>
-
-    <h3 class="title is-5 mt-6">The orientation loss keeps reflectors continuous</h3>
-    <div class="fx-player">
-      <script type="application/json">
-        {"steps": ["Iteration 0", "Iteration 10", "Iteration 50", "Iteration 200"], "interval": 1500,
-         "panels": [
-           {"label": "Without orientation loss", "frames": ["static/images/frames/orient_base_0.jpg", "static/images/frames/orient_base_10.jpg", "static/images/frames/orient_base_50.jpg", "static/images/frames/orient_base_200.jpg"]},
-           {"label": "With orientation loss", "ours": true, "frames": ["static/images/frames/orient_safe_0.jpg", "static/images/frames/orient_safe_10.jpg", "static/images/frames/orient_safe_50.jpg", "static/images/frames/orient_safe_200.jpg"]}
-         ]}
-      </script>
-    </div>
-    <p class="figure-caption">
-      Intermediate reconstructions during optimization. With the orientation loss, coherent layers form earlier, and at
-      iteration 200 continuity is better preserved through the disturbed region.
-    </p>
-
-    <h3 class="title is-5 mt-6">Component ablation</h3>
+    <h3 class="title is-5">Component ablation</h3>
     <div class="fx-bars">
       <script type="application/json">
         {"autoplay": true, "interval": 3200,
@@ -456,18 +434,6 @@
       even scores below no guidance: forcing agreement with misaligned observations introduces reconstruction errors.
     </p>
 
-    <h3 class="title is-5 mt-6">Simultaneous vs. sequential optimization</h3>
-    <div class="columns is-centered">
-      <div class="column is-four-fifths">
-        <img src="static/images/optimization_trajectories.jpg" alt="Optimization trajectories on a 2D loss landscape for two samples: simultaneous optimization in red moves straight toward the ground truth star, sequential optimization in blue detours and ends farther away">
-        <p class="figure-caption">
-          Trajectories of 32 runs from different initial noises, projected onto a 2D loss landscape (star: ground truth).
-          Simultaneous optimization (red) heads toward the ground truth from early iterations; sequential optimization (blue)
-          drifts into high-loss regions, changes direction when frequency guidance starts, and converges farther away.
-        </p>
-      </div>
-    </div>
-
     <div class="content has-text-justified mt-5">
       <p>
         <strong>Limitations.</strong> Like other diffusion-based solvers, SAFE is slower than feed-forward networks because
@@ -481,15 +447,6 @@
 
 <!-- TODO: add a BibTeX section (see projects/_template) once the paper is public. -->
 
-<footer class="footer">
-  <div class="container">
-    <div class="content has-text-centered">
-      <p>
-        Page template adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
-      </p>
-    </div>
-  </div>
-</footer>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {

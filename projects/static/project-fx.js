@@ -304,7 +304,7 @@
     optionGroup.set(optionIndex);
     toolbar.append(el('div', { class: 'fx-toolbar-item' }, [el('span', { class: 'fx-toolbar-label', text: `Compare ${data.right.label} with` }), optionGroup.node]));
 
-    const main = el('div', { class: 'fx-compare-main' }, [stage, el('p', { class: 'fx-hint', text: 'Drag the handle (or use the arrow keys) to compare.' })]);
+    const main = el('div', { class: 'fx-compare-main' }, [stage]);
     const layout = el('div', { class: `fx-compare-layout${refImg ? ' has-reference' : ''}` }, [main]);
     if (refImg) {
       layout.append(el('figure', { class: 'fx-compare-reference' }, [
@@ -489,7 +489,8 @@
   };
 
   // ------------------------------------------------------------ video gallery
-  // data: { tasks: [{label, target, clips: [{src, poster, outcome: "success"|"failure", label}]}],
+  // data: { tasks: [{label, target, clips: [{src, poster, outcome: "success"|"failure", label, badge?}]}],
+  //         (badge overrides the corner text, e.g. "With smell" / "Vision only"; default Success / Failure)
   //         speeds?: [1, 2, 5, 10] }
   const initVideos = (root) => {
     const data = readData(root);
@@ -506,7 +507,7 @@
           video,
           node: el('figure', { class: `fx-video ${ok ? 'is-success' : 'is-failure'}` }, [
             el('div', { class: 'fx-video-frame' }, [video,
-              el('span', { class: 'fx-outcome' }, [el('i', { class: `fas ${ok ? 'fa-check' : 'fa-times'}` }), ` ${ok ? 'Success' : 'Failure'}`])]),
+              el('span', { class: 'fx-outcome' }, [el('i', { class: `fas ${ok ? 'fa-check' : 'fa-times'}` }), ` ${clip.badge || (ok ? 'Success' : 'Failure')}`])]),
             el('figcaption', { text: clip.label }),
           ]),
         };

@@ -4,8 +4,14 @@
  * Look adapted from the Nerfies project page template.
  */
 
-body {
-  font-family: 'Noto Sans', sans-serif;
+/* Same type as the main homepage (styles.css --font-main). Bulma gives
+   form controls their own font-family, so they're listed explicitly. */
+:root {
+  --font-main: 'Google Sans', 'Google Sans Text', Roboto, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+
+body, button, input, select, textarea {
+  font-family: var(--font-main);
 }
 
 /* Bulma's .section sets display:block, which would override the hidden attribute */
@@ -20,12 +26,12 @@ body {
 
 /* ---------- Hero: title, authors, links ---------- */
 .publication-title {
-  font-family: 'Google Sans', sans-serif;
+  font-family: var(--font-main);
   text-wrap: balance;          /* even line lengths: no single word left on its own line */
 }
 
 .publication-authors {
-  font-family: 'Google Sans', sans-serif;
+  font-family: var(--font-main);
 }
 
 .publication-authors a,
@@ -42,7 +48,7 @@ body {
 }
 
 .publication-venue {
-  font-family: 'Google Sans', sans-serif;
+  font-family: var(--font-main);
   color: #4a4a4a;
   margin-top: 0.5rem;
 }
@@ -74,6 +80,7 @@ body {
   color: #6b6b6b;
   font-size: 0.95rem;
   text-align: center;
+  text-wrap: balance;          /* centered: even line lengths, no short last line */
   margin-top: 0.5rem;
 }
 
@@ -107,7 +114,7 @@ body {
 }
 
 .stat-value {
-  font-family: 'Google Sans', sans-serif;
+  font-family: var(--font-main);
   font-size: 1.6rem;
   font-weight: 700;
 }
@@ -178,6 +185,18 @@ body {
   border-radius: 0 8px 8px 0;
   padding: 1rem 1.25rem;
   margin: 1rem 0;
+}
+.key-box.content p {
+  margin-bottom: 0.3rem;       /* one statement per line, kept tight */
+}
+.key-box.content p:last-child {
+  margin-bottom: 0;
+}
+.key-box.content .key-question {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 0.6rem;
 }
 
 .method-card {
@@ -298,7 +317,7 @@ html.fx-reduced .title-accent { animation: none; }
 .fx-reveal.is-visible .fx-stat::after { animation: fx-sheen 1.6s 0.4s ease-out; }
 @keyframes fx-sheen { to { transform: translateX(100%); } }
 .fx-stat-value {
-  font-family: 'Google Sans', sans-serif;
+  font-family: var(--font-main);
   font-size: 2.1rem;
   font-weight: 700;
   line-height: 1.1;
@@ -334,7 +353,6 @@ html.fx-reduced .title-accent { animation: none; }
   color: #fff;
   z-index: 1;
 }
-.fx-hint { color: var(--fx-muted); font-size: 0.85rem; text-align: center; margin-top: 0.5rem; }
 
 /* ---------- Bar charts ---------- */
 .fx-bars {
@@ -736,3 +754,49 @@ html.fx-reduced .fx-correct { animation: none !important; }
 }
 .fx-details[open] > summary::before { transform: rotate(90deg); }
 .fx-details[open] > *:not(summary) { animation: fx-fade 0.4s ease both; margin-top: 0.75rem; }
+
+/* Figure caption split over rows, e.g. (a) on the first line and (b) on the second. */
+.figure-caption .caption-line { display: block; }
+
+/* Keep inline math on one line (KaTeX would otherwise break after relations like \in). */
+.katex { white-space: nowrap; }
+
+/* Figure shown below the content width (set max-width inline) and centred. */
+.section img.figure-sized { display: block; margin: 0 auto; }
+
+/* ---------- Formal statements (propositions) ---------- */
+.prop {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1.25rem 0.75rem;
+  border: 1px solid #e6e6e6;
+  border-left: 4px solid var(--fx-accent);
+  border-radius: 0 8px 8px 0;
+  background: #fff;
+}
+.prop p { margin-bottom: 0.4rem; }
+.prop p:last-child { margin-bottom: 0; }
+.prop .math-block { margin: 0.35rem 0 0.6rem; }
+.prop-head {
+  font-weight: 600;
+  color: #222;
+}
+.prop-tag {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--fx-accent);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: 0.1em;
+}
+.prop-note { color: #444; }
+
+/* Title set in fixed rows (one <span class="title-row"> per row) on tablet and up.
+   The font shrinks just enough for the longest row (~26em) to fit; phones wrap normally. */
+@media screen and (min-width: 769px) {
+  .publication-title.title-rows { font-size: min(2.2rem, calc((100vw - 90px) / 26)); }
+  .title-rows .title-row { display: block; white-space: nowrap; }
+}
