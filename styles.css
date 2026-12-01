@@ -16,6 +16,9 @@
   --header-text: var(--gray-700);
   --font-main: 'Google Sans', 'Google Sans Text', Roboto, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
   --section-spacing: 28px;
+  /* Profile photo size: change these two numbers to resize the photo; the layout around it follows */
+  --avatar-size: 200px;         /* desktop (was 248px) */
+  --avatar-size-mobile: 160px;  /* screens up to 600px wide (was 200px) */
 }
 
 .papertitle {
@@ -176,12 +179,12 @@ body.pub-show-all .pub-full {
 /* .profile-table prefix is needed to beat `.main-container tbody td { padding: 0 }` */
 .profile-table .profile-avatar {
   padding-left: 16px;         /* left edge lines up with the sections below */
-  width: 248px;               /* same as the photo, so the intro sits right beside it */
+  width: var(--avatar-size);  /* same as the photo, so the intro sits right beside it */
   vertical-align: middle;
   text-align: left;
 }
 .profile-table .profile-intro {
-  padding-left: 56px;         /* gap between photo and intro (~0.23x photo width) */
+  padding-left: calc(var(--avatar-size) * 0.23); /* gap scales with the photo */
   vertical-align: middle;
 }
 /* Keep the intro block shorter than the photo (~0.8x): name and local name share one line */
@@ -527,8 +530,8 @@ body.scrolled .fixed-header {
 
 /* Avatar (main profile image) size - decrease max-width to make it smaller */
 .profile-table .profile-avatar .profile-photo {
-  width: 248px;   /* keep in sync with .profile-table .profile-avatar width */
-  height: 248px;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
   max-width: 100%;
   object-fit: cover;
   border-radius: 50%;
@@ -616,11 +619,11 @@ body.scrolled .fixed-header {
   }
   .profile-table .profile-avatar a {
     display: inline-block;
-    max-width: 200px;
+    max-width: var(--avatar-size-mobile);
   }
   .profile-table .profile-avatar .profile-photo {
-    width: 200px;
-    height: 200px;
+    width: var(--avatar-size-mobile);
+    height: var(--avatar-size-mobile);
     max-width: 100%;
   }
   .profile-table .profile-intro {
@@ -640,7 +643,7 @@ body.scrolled .fixed-header {
     justify-content: center;
   }
   .avatar-block {
-    width: 200px;
+    width: var(--avatar-size-mobile);
     margin: 0 auto;
   }
   .profile-intro .social-links {
