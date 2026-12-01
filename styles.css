@@ -12,8 +12,8 @@
   --accent-color: #f09228;
   --text-color: #333;
   --bg-color: #fff;
-  --header-bg: #25282D;
-  --header-text: #F0EEEE;
+  --header-bg: rgba(255, 255, 255, 0.88);
+  --header-text: var(--gray-700);
   --font-main: 'Google Sans', 'Google Sans Text', Roboto, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
   --section-spacing: 28px;
 }
@@ -229,10 +229,75 @@ body.pub-show-all .pub-full {
   height: 72px;
 }
 
-/* Honors list */
-#honors ul {
+/* Honors timeline: year on the left, dot + connecting line, text on the right */
+.honors-timeline {
+  list-style: none;
   margin: 0;
-  padding-left: 20px;
+  padding: 0;
+}
+.honors-timeline li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+}
+.honor-year {
+  padding-right: 18px;
+  text-align: right;
+  font-weight: 600;
+  color: var(--primary-color);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.honor-text {
+  position: relative;
+  padding: 0 0 22px 24px;
+  line-height: 1.4;
+}
+.honor-title {
+  display: block;
+  color: var(--gray-900);
+  font-weight: 600;
+}
+.honor-detail {
+  display: block;
+  color: var(--gray-700);
+}
+.honor-text::after {             /* connecting line */
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--blue-200);
+}
+.honors-timeline li:first-child .honor-text::after {
+  top: 11px;                     /* start the line at the first dot */
+}
+.honors-timeline li:last-child .honor-text {
+  padding-bottom: 0;
+}
+.honors-timeline li:last-child .honor-text::after {
+  bottom: auto;
+  height: 11px;                  /* end the line at the last dot */
+}
+.honors-timeline li:only-child .honor-text::after {
+  display: none;
+}
+.honor-text::before {            /* dot */
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--bg-color);
+  border: 2px solid var(--primary-color);
+  z-index: 1;
+}
+.honors-timeline li:first-child .honor-text::before {
+  background: var(--primary-color); /* most recent */
 }
 
 /* Square thumbnails: keep image aspect ratio, no stretch */
@@ -299,11 +364,6 @@ body.scrolled .fixed-header {
 }
 .news-scroll::-webkit-scrollbar-thumb:hover {
   background: #b8c7e4;
-}
-
-#honors ul li {
-  line-height: 1.2;
-  margin-bottom: 10px;
 }
 
 /* Scroll reveal */
@@ -604,10 +664,6 @@ body.scrolled .fixed-header {
     overflow-wrap: break-word;
     word-wrap: break-word;
   }
-  .fixed-header nav a {
-    margin-left: 12px;
-    font-size: 12px;
-  }
   /* Experience & Education: stack logo above content on narrow screens (like Miscellanea) */
   #experience .section-table tr,
   #education .section-table tr {
@@ -669,9 +725,11 @@ p {
   margin: 0.5em 0;
 }
 
+/* Opacity only: any transform on <body> turns it into the containing block for
+   position: fixed, which makes the header scroll away with the page. */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 a {
@@ -783,13 +841,13 @@ h3 {
   top: 0;
   left: 0;
   width: 100%;
-  background-color: rgba(37, 40, 45, 0.92);
+  background-color: var(--header-bg);
   -webkit-backdrop-filter: saturate(160%) blur(10px);
   backdrop-filter: saturate(160%) blur(10px);
   padding: 11px 0;
   z-index: 1000;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+  border-bottom: 1px solid var(--border-light);
+  transition: box-shadow 0.25s ease;
 }
 
 .header-container {
@@ -816,6 +874,9 @@ h3 {
   font-weight: 600;
   letter-spacing: 0.2px;
 }
+.fixed-header .header-logo-link {
+  color: var(--gray-900);
+}
 
 .fixed-header nav a {
   margin-left: 22px;
@@ -826,8 +887,9 @@ h3 {
   transition: color 0.25s ease;
 }
 
-.fixed-header nav a:hover {
-  color: #fff;
+.fixed-header nav a:hover,
+.fixed-header .header-logo-link:hover {
+  color: var(--primary-color);
 }
 
 /* Header Link Animation */
@@ -847,6 +909,13 @@ h3 {
 .fixed-header nav a:hover::before {
   visibility: visible;
   transform: scaleX(1);
+}
+
+@media (max-width: 600px) {
+  .fixed-header nav a {
+    margin-left: 14px;
+    font-size: 13px;
+  }
 }
 
 .header_icon {
@@ -992,12 +1061,30 @@ h3 {
     font-size: inherit;
   }
 
-  .fixed-header nav {
-    display: none;
+  /* Keep the tabs visible on phones: logo on top, tabs underneath */
+  body {
+    padding-top: 64px;
   }
 
   .header-container {
+    flex-direction: column;
     justify-content: center;
+    gap: 2px;
+  }
+
+  .fixed-header nav {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .fixed-header nav a {
+    margin-left: 0;
+    font-size: 13px;
+  }
+
+  .fixed-header nav a::before {
+    bottom: -3px;
   }
 
   h2 {

@@ -51,6 +51,12 @@
     revealTargets.forEach((el) => observer.observe(el));
   };
 
+  const initializeHeaderShadow = () => {
+    const update = () => document.body.classList.toggle('scrolled', window.scrollY > 4);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  };
+
   const updateOwnerModeFromQuery = () => {
     const params = new URLSearchParams(window.location.search);
     const adminParam = params.get('admin');
@@ -89,6 +95,7 @@
   };
 
   document.addEventListener('DOMContentLoaded', () => {
+    initializeHeaderShadow();
     initializePublicationToggle();
     initializeReveal();
     updateOwnerModeFromQuery();
