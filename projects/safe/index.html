@@ -35,7 +35,6 @@
     <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
       <a class="navbar-item" href="#abstract">Abstract</a>
       <a class="navbar-item" href="#method">Method</a>
-      <a class="navbar-item" href="#theory">Theory</a>
       <a class="navbar-item" href="#results">Results</a>
       <a class="navbar-item" href="#analysis">Analysis</a>
     </div>
@@ -123,14 +122,6 @@
 <section class="section" id="method">
   <div class="container is-max-desktop">
     <h2 class="title is-3">Method</h2>
-    <div class="content has-text-justified">
-      <p>
-        Paired degraded/clean seismic images do not exist for real gas chimneys, and the image-domain degradation
-        operator \(\mathcal H\) is unknown. SAFE therefore keeps a diffusion model pretrained on real seismic data as a
-        <em>fixed</em> prior \(\mathcal G\) and optimizes only its initial noise \(\mathbf z\):
-      </p>
-      <div class="math-block">$$\begin{gathered}\hat{\mathbf z}=\arg\min_{\mathbf z}\;\mathcal L_{\mathrm{spatial}}\bigl(\operatorname{FGDM}(\mathbf z),\,\mathbf y\bigr)\\ \hat{\mathbf x}_0=\operatorname{FGDM}(\hat{\mathbf z})\end{gathered}$$</div>
-    </div>
     <img src="static/images/pipeline.jpg" alt="SAFE pipeline: an outer loop optimizes the initial noise with a spatial loss, while the inner frequency-guided sampler FGDM corrects each reverse diffusion step with a Gaussian-filtered frequency loss">
     <p class="figure-caption">
       Overview of SAFE. The pretrained prior \(\mathcal G\) runs inside the guided sampler FGDM. The frequency-filtered loss
@@ -171,83 +162,6 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="theory">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3">Theoretical Analysis</h2>
-    <div class="content has-text-justified">
-      <p>
-        Inside a gas chimney, velocity perturbations displace reflectors locally. Within a small window we therefore model
-        the observation as a randomly translated, noisy copy of the clean section,
-        \(\mathbf y=\mathcal T_{\mathbf D}\mathbf x_0+\boldsymbol\epsilon_y\), where \(\mathbf D\) is a random displacement.
-        A translation acts on the Fourier transform only through a phase factor,
-        \([\mathcal F\mathcal T_{\mathbf D}\mathbf x_0](\mathbf k)=e^{-i\langle\mathbf k,\mathbf D\rangle}[\mathcal F\mathbf x_0](\mathbf k)\),
-        so the question is how much phase coherence survives under positional uncertainty, and how the guidance should
-        weight each frequency accordingly.
-      </p>
-    </div>
-    <div class="columns is-centered mt-2">
-      <div class="column is-one-third">
-        <div class="fx-player is-wide">
-          <script type="application/json">
-            {"steps": ["Clean", "Displaced"], "aspect": "15 / 8", "interval": 1500,
-             "panels": [{"label": "Same layers, slightly shifted", "frames": ["static/images/frames/shift_clean.jpg", "static/images/frames/shift_displaced.jpg"]}]}
-          </script>
-        </div>
-      </div>
-      <div class="column is-one-third">
-        <div class="fx-player is-wide">
-          <script type="application/json">
-            {"steps": ["Raw residual", "Filtered residual"], "aspect": "15 / 8", "interval": 1500,
-             "panels": [{"label": "Their difference", "frames": ["static/images/frames/shift_residual.jpg", "static/images/frames/shift_filtered.jpg"], "ours": true}]}
-          </script>
-        </div>
-      </div>
-    </div>
-    <p class="figure-caption mb-5">
-      Small displacements of otherwise identical layers leave a large pixel residual; Gaussian filtering suppresses these
-      shift-sensitive fine-scale differences.
-    </p>
-
-    <div class="prop">
-      <p class="prop-head"><span class="prop-tag">Proposition 1</span> Mean phase response</p>
-      <p>If \(\mathbf D\sim\mathcal N(\mathbf 0,\tau_D^2\mathbf I)\) and \(\boldsymbol\epsilon_y\) has zero mean, then</p>
-      <div class="math-block">$$\mathbb E\bigl[[\mathcal F\mathbf y](\mathbf k)\,\big|\,\mathbf x_0\bigr]=e^{-\tau_D^2\|\mathbf k\|_2^2/2}\,[\mathcal F\mathbf x_0](\mathbf k).$$</div>
-      <p class="prop-note">
-        Positional uncertainty acts as a Gaussian low-pass filter on the expected observation. The guidance operator
-        \(\mathbf G_t^{\top}\mathbf G_t\), with frequency response \(e^{-\sigma_t^2\|\mathbf k\|_2^2}\), reproduces this
-        attenuation exactly when \(\sigma_t^2=\tau_D^2/2\).
-      </p>
-    </div>
-
-    <div class="prop">
-      <p class="prop-head"><span class="prop-tag">Theorem 1</span> Displacement sensitivity</p>
-      <p>For a noise-free displaced observation (\(\boldsymbol\epsilon_y=\mathbf 0\)),</p>
-      <div class="math-block">$$\mathbb E\bigl\|\mathbf G_t(\mathbf y-\mathbf x_0)\bigr\|_2^2\;\le\;\frac{\mathbb E\|\mathbf D\|_2^2}{e\,\sigma_t^2}\,\|\mathbf x_0\|_2^2.$$</div>
-      <p class="prop-note">
-        The filtered misalignment error decays as \(1/\sigma_t^2\): a wider filter makes the guidance insensitive to
-        reflector shifts.
-      </p>
-    </div>
-
-    <div class="prop">
-      <p class="prop-head"><span class="prop-tag">Theorem 2</span> Deviation of filtered guidance</p>
-      <p class="prop-note">
-        The deviation of the filtered guidance from its displacement-free counterpart is bounded by a displacement term and
-        a noise term, both of which decrease as \(\sigma_t\) grows. Stronger smoothing, however, also removes informative
-        high-frequency content, so no single filter width is optimal.
-      </p>
-    </div>
-
-    <div class="key-box content">
-      <p class="mb-0">
-        <strong>Implication.</strong> SAFE resolves this trade-off with the coarse-to-fine schedule
-        \(\sigma_t=\sigma\,(1+t/T)\): strong smoothing at early, high-noise steps aligns coarse reflector structure robustly,
-        and the filter narrows as \(t\to 0\) to recover fine detail.
-      </p>
     </div>
   </div>
 </section>
